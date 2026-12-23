@@ -17,6 +17,7 @@ import CognitivePowerScreen from '../screens/Emotion/CognitivePowerScreen';
 import ChatbotScreen from '../screens/Chatbot/ChatbotScreen';
 import ThoughtReframeScreen from '../screens/Reframe/ThoughtReframeScreen';
 import QuestionnaireScreen from '../screens/Detection/QuestionnaireScreen';
+import ReportsScreen from '../screens/Reports/ReportsScreen';
 import AssessmentResultScreen from '../screens/Detection/AssessmentResultScreen';
 import EFQuestionnaireScreen from '../screens/Detection/EFQuestionnaireScreen';
 import EFAssessmentResultScreen from '../screens/Detection/EFAssessmentResultScreen';
@@ -90,6 +91,7 @@ export default function AppNavigator() {
       <Stack.Screen name="Chatbot" component={ChatbotScreen} options={{ title: 'AI Coach' }} />
       <Stack.Screen name="ThoughtReframe" component={ThoughtReframeScreen} options={{ title: 'Thought Reframing' }} />
       <Stack.Screen name="Questionnaire" component={QuestionnaireScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="Reports" component={ReportsScreen} options={{ title: 'My Insights' }} />
       <Stack.Screen name="AssessmentResult" component={AssessmentResultScreen} options={{ headerShown: false }} />
       <Stack.Screen name="EFQuestionnaire" component={EFQuestionnaireScreen} options={{ headerShown: false }} />
       <Stack.Screen name="EFAssessmentResult" component={EFAssessmentResultScreen} options={{ headerShown: false }} />

@@ -54,4 +54,28 @@ router.get('/', async (req, res) => {
   return res.json({ data });
 });
 
+// GET latest  -> only the newest row (the result screens and Profile used to download every past test)
+router.get('/latest', async (req, res) => {
+  const { data, error } = await supabaseAdmin
+    .from('ef_assessments')
+    .select('*')
+    .eq('user_id', req.user.id)
+    .order('created_at', { ascending: false })
+    .limit(1);
+  if (error) return res.status(500).json({ error: error.message });
+  return res.json({ data: (data && data[0]) || null });
+});
+
+// GET history  -> small rows for the Insights chart (no answers)
+router.get('/history', async (req, res) => {
+  const { data, error } = await supabaseAdmin
+    .from('ef_assessments')
+    .select('id, created_at, dimension_scores')
+    .eq('user_id', req.user.id)
+    .order('created_at', { ascending: false })
+    .limit(30);
+  if (error) return res.status(500).json({ error: error.message });
+  return res.json({ data: data || [] });
+});
+
 module.exports = router;

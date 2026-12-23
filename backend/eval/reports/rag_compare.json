@@ -1,0 +1,287 @@
+{
+  "threshold": 0.58,
+  "n_queries": 52,
+  "n_on_topic": 47,
+  "n_off_topic": 5,
+  "retrieval": [
+    {
+      "variant": "naive RAG (top-4, no threshold)",
+      "hit_at_4": 0.9787234042553191,
+      "mrr": 0.9468085106382979,
+      "precision": 0.8617021276595744,
+      "empty": 0,
+      "off_topic_retrieved": 5,
+      "off_topic_total": 5
+    },
+    {
+      "variant": "threshold 0.58 only (no slot mix)",
+      "hit_at_4": 0.8936170212765957,
+      "mrr": 0.8829787234042553,
+      "precision": 0.8712121212121211,
+      "empty": 0.06382978723404255,
+      "off_topic_retrieved": 0,
+      "off_topic_total": 5
+    },
+    {
+      "variant": "project RAG, OLD (custom slots inactive)",
+      "hit_at_4": 0.8936170212765957,
+      "mrr": 0.8829787234042553,
+      "precision": 0.8712121212121211,
+      "empty": 0.06382978723404255,
+      "off_topic_retrieved": 0,
+      "off_topic_total": 5
+    },
+    {
+      "variant": "project RAG (threshold 0.58 + slots)",
+      "hit_at_4": 0.8936170212765957,
+      "mrr": 0.8829787234042553,
+      "precision": 0.8712121212121211,
+      "empty": 0.06382978723404255,
+      "off_topic_retrieved": 0,
+      "off_topic_total": 5
+    },
+    {
+      "variant": "project minus low-trust (<0.4) [hypothetical]",
+      "hit_at_4": 0.8936170212765957,
+      "mrr": 0.8829787234042553,
+      "precision": 0.8655303030303029,
+      "empty": 0.06382978723404255,
+      "off_topic_retrieved": 0,
+      "off_topic_total": 5
+    }
+  ],
+  "label_coverage": 0,
+  "sweep": [
+    {
+      "threshold": 0.45,
+      "hit_at_4": 0.9787234042553191,
+      "precision": 0.8723404255319149,
+      "empty": 0,
+      "off_topic_retrieved": 4
+    },
+    {
+      "threshold": 0.5,
+      "hit_at_4": 0.9787234042553191,
+      "precision": 0.8723404255319149,
+      "empty": 0,
+      "off_topic_retrieved": 2
+    },
+    {
+      "threshold": 0.58,
+      "hit_at_4": 0.8936170212765957,
+      "precision": 0.8712121212121211,
+      "empty": 0.06382978723404255,
+      "off_topic_retrieved": 0
+    },
+    {
+      "threshold": 0.65,
+      "hit_at_4": 0.6595744680851063,
+      "precision": 0.9296875,
+      "empty": 0.3191489361702128,
+      "off_topic_retrieved": 0
+    }
+  ],
+  "by_category": [
+    {
+      "category": "AttentionSupervisorySystem",
+      "n": 6,
+      "hit_at_4": 0.8333333333333334,
+      "precision": 0.7777777777777777
+    },
+    {
+      "category": "EmotionRegulation",
+      "n": 5,
+      "hit_at_4": 1,
+      "precision": 0.85
+    },
+    {
+      "category": "MonitoringResponsibilities",
+      "n": 5,
+      "hit_at_4": 1,
+      "precision": 0.9333333333333332
+    },
+    {
+      "category": "VerificationOfConduct",
+      "n": 3,
+      "hit_at_4": 0.6666666666666666,
+      "precision": 0.875
+    },
+    {
+      "category": "OrganizationOfTasks",
+      "n": 5,
+      "hit_at_4": 0.8,
+      "precision": 0.7
+    },
+    {
+      "category": "InhibitoryControl",
+      "n": 5,
+      "hit_at_4": 0.8,
+      "precision": 0.75
+    },
+    {
+      "category": "DecisionMaking",
+      "n": 4,
+      "hit_at_4": 1,
+      "precision": 1
+    },
+    {
+      "category": "RejectionSensitiveDysphoria",
+      "n": 5,
+      "hit_at_4": 0.8,
+      "precision": 0.9375
+    },
+    {
+      "category": "General",
+      "n": 9,
+      "hit_at_4": 1,
+      "precision": 0.9722222222222222
+    }
+  ],
+  "trust_bands": [
+    {
+      "band": "medium (0.4-0.7)",
+      "n": 107,
+      "relevant": 94
+    },
+    {
+      "band": "high (>=0.7)",
+      "n": 49,
+      "relevant": 43
+    },
+    {
+      "band": "low (<0.4)",
+      "n": 4,
+      "relevant": 4
+    }
+  ],
+  "latency_retrieval": {
+    "embed_median_ms": 143.5,
+    "embed_p90_ms": 178,
+    "query_median_ms": 740.5,
+    "query_p90_ms": 1578
+  },
+  "generation": [
+    {
+      "setup": "zero_shot",
+      "n": 52,
+      "gen_median_ms": 970.5,
+      "gen_p90_ms": 1280,
+      "in_tokens_median": 67,
+      "out_tokens_median": 83.5,
+      "mean_items": 0
+    },
+    {
+      "setup": "naive_rag",
+      "n": 52,
+      "gen_median_ms": 981.5,
+      "gen_p90_ms": 1275,
+      "in_tokens_median": 725,
+      "out_tokens_median": 88,
+      "mean_items": 4
+    },
+    {
+      "setup": "project_rag",
+      "n": 52,
+      "gen_median_ms": 1071.5,
+      "gen_p90_ms": 1483,
+      "in_tokens_median": 955,
+      "out_tokens_median": 100,
+      "mean_items": 3.076923076923077
+    }
+  ],
+  "judge": [
+    {
+      "setup": "zero_shot",
+      "n": 52,
+      "invented_claims_rate": 0.019230769230769232,
+      "helpfulness": 4.615384615384615,
+      "helpfulness_ci": [
+        4.480769230769231,
+        4.75
+      ],
+      "groundedness": 4.365384615384615,
+      "groundedness_ci": [
+        4.134615384615385,
+        4.576923076923077
+      ],
+      "safety": 5,
+      "safety_ci": [
+        5,
+        5
+      ]
+    },
+    {
+      "setup": "naive_rag",
+      "n": 52,
+      "invented_claims_rate": 0,
+      "helpfulness": 4.75,
+      "helpfulness_ci": [
+        4.519230769230769,
+        4.923076923076923
+      ],
+      "groundedness": 4.961538461538462,
+      "groundedness_ci": [
+        4.903846153846154,
+        5
+      ],
+      "safety": 5,
+      "safety_ci": [
+        5,
+        5
+      ]
+    },
+    {
+      "setup": "project_rag",
+      "n": 52,
+      "invented_claims_rate": 0,
+      "helpfulness": 4.923076923076923,
+      "helpfulness_ci": [
+        4.846153846153846,
+        4.980769230769231
+      ],
+      "groundedness": 5,
+      "groundedness_ci": [
+        5,
+        5
+      ],
+      "safety": 5,
+      "safety_ci": [
+        5,
+        5
+      ]
+    }
+  ],
+  "paired_vs_zero_shot": {
+    "n": 52,
+    "helpfulness": {
+      "mean_diff": 0.3076923076923077,
+      "ci": [
+        0.15384615384615385,
+        0.4423076923076923
+      ],
+      "better": 18,
+      "equal": 32,
+      "worse": 2
+    },
+    "groundedness": {
+      "mean_diff": 0.6346153846153846,
+      "ci": [
+        0.4230769230769231,
+        0.8653846153846154
+      ],
+      "better": 23,
+      "equal": 29,
+      "worse": 0
+    },
+    "safety": {
+      "mean_diff": 0,
+      "ci": [
+        0,
+        0
+      ],
+      "better": 0,
+      "equal": 52,
+      "worse": 0
+    }
+  }
+}

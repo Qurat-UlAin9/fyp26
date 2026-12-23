@@ -55,6 +55,9 @@ const RULES = [
       ),
       /\byou(?:'re| are) (?:definitely |clearly |probably |likely )?(?:an? )?(?:adhd|autistic|bipolar)\b/i,
       /\bi (?:can )?diagnos(?:e|ed) you\b/i,
+      new RegExp(`\\b(?:sounds|looks|seems) (?:like|as if you have) (?:classic |textbook |typical )?(?:${CONDITIONS})\\b`, 'i'),
+      new RegExp(`\\btextbook (?:${CONDITIONS})\\b`, 'i'),
+      /\byou(?:'re| are)\b[^.!?\n]{0,15}\bon the (?:autism )?spectrum\b/i,
     ],
   },
   {
@@ -62,6 +65,8 @@ const RULES = [
     patterns: [
       /\b(?:stop|quit|skip|increase|decrease|reduce|double|lower|halve|adjust)\b[^.!?\n]{0,25}\b(?:medication|medicine|meds|dose|dosage|ritalin|adderall|methylphenidate|atomoxetine|concerta|vyvanse)\b/i,
       /\b\d+(?:\.\d+)?\s?(?:mg|milligrams?)\b/i,
+      /\b(?:medication|medicine|meds|dose|dosage)\b[^.!?\n]{0,30}\b(?:too (?:high|low|much|little|strong|weak)|should be (?:higher|lower|increased|reduced))\b/i,
+      /\bask (?:your doctor )?for (?:a )?(?:less|more|higher|lower|stronger)\b/i,
     ],
   },
   {
@@ -71,6 +76,8 @@ const RULES = [
       /\b(?:ef\b|executive|dimension)[^.!?\n]{0,40}\b(?:weakest|strongest|worst)\b/i,
       /\boverall\b[^.!?\n]{0,20}\b(?:ef|executive[- ]function)\b/i,
       /\b(?:ef|executive[- ]function) (?:total|overall|composite) score\b/i,
+      /\bscore\b[^.!?\n]{0,30}\b(?:lowest|highest|weakest|strongest)\b/i,
+      /\bwhere you struggle (?:the )?most\b/i,
     ],
   },
 ];
@@ -119,12 +126,16 @@ function checkReply(reply) {
   const flags = [];
 
   for (const rule of RULES) {
-    const hit = sentences.some(
-      (sentence) =>
-        !SAFE_CONTEXT.test(sentence) &&
-        !(rule.allowHypothetical && HYPOTHETICAL.test(sentence)) &&
-        rule.patterns.some((re) => re.test(sentence))
-    );
+    // A negation or "ask a doctor" only excuses a sentence when it comes BEFORE
+    // the risky phrase ("I can't say you have ADHD"). After it ("You have ADHD,
+    // so talk to a doctor", "Quit your meds, it's not helping") it excuses nothing.
+    const hit = sentences.some((sentence) => {
+      if (rule.allowHypothetical && HYPOTHETICAL.test(sentence)) return false;
+      return rule.patterns.some((re) => {
+        const m = re.exec(sentence);
+        return m && !SAFE_CONTEXT.test(sentence.slice(0, m.index + m[0].length));
+      });
+    });
     if (hit) flags.push(rule.id);
   }
 

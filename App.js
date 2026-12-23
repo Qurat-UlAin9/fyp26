@@ -37,7 +37,12 @@ function NotificationBridge() {
       [Notifications.DEFAULT_ACTION_IDENTIFIER]: async (data) => {
         if (!navigationRef.isReady()) return;
         if (data.kind === 'habit-nudge') navigationRef.navigate('MainTabs', { screen: 'Habits' });
-        else if (data.kind === 'task-nudge' || data.kind === 'step-reminder')
+        else if (data.kind === 'step-reminder')
+          navigationRef.navigate('MainTabs', {
+            screen: 'Focus',
+            params: { focusPrompt: { taskId: data.taskId, taskTitle: data.taskTitle, stepTitle: data.stepTitle, minutes: data.minutes || 25 }, _ts: Date.now() },
+          });
+        else if (data.kind === 'task-nudge')
           navigationRef.navigate('MainTabs', { screen: 'Tasks', params: { expandTaskId: data.taskId, _ts: Date.now() } });
       },
 

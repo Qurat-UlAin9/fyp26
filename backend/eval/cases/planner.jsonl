@@ -1,0 +1,24 @@
+{"id": "pl001", "title": "Learn Newton's three laws of motion", "expect_type": "understand", "category": "academic", "daysLeft": 4, "difficulty": "Medium", "subject": "Physics"}
+{"id": "pl002", "title": "Revise chapter 5 of organic chemistry", "expect_type": "understand", "category": "academic", "daysLeft": 6, "difficulty": "Hard", "subject": "Chemistry"}
+{"id": "pl003", "title": "Learn how photosynthesis works", "expect_type": "understand", "category": "academic", "daysLeft": 3, "difficulty": "Easy", "subject": "Biology"}
+{"id": "pl004", "title": "Study for my calculus midterm", "expect_type": "understand", "category": "academic", "daysLeft": 7, "difficulty": "Hard", "subject": "Mathematics"}
+{"id": "pl005", "title": "Learn Python basics", "expect_type": "understand", "category": "academic", "daysLeft": 10, "difficulty": "Medium", "subject": "Programming"}
+{"id": "pl006", "title": "Memorise 50 Spanish vocabulary words", "expect_type": "understand", "category": "academic", "daysLeft": 5, "difficulty": "Medium", "subject": "Spanish"}
+{"id": "pl007", "title": "Write a 1500 word essay on climate policy", "expect_type": "mixed", "category": "academic", "daysLeft": 6, "difficulty": "Hard", "subject": "Political science"}
+{"id": "pl008", "title": "Prepare a 10 minute presentation on digital marketing", "expect_type": "mixed", "category": "academic", "daysLeft": 5, "difficulty": "Medium", "subject": "Marketing"}
+{"id": "pl009", "title": "Complete lab report on acid-base titration", "expect_type": "mixed", "category": "academic", "daysLeft": 4, "difficulty": "Medium", "subject": "Chemistry"}
+{"id": "pl010", "title": "Write a thesis proposal", "expect_type": "mixed", "category": "academic", "daysLeft": 14, "difficulty": "Hard"}
+{"id": "pl011", "title": "Prepare for my software engineering job interview", "expect_type": "mixed", "category": "work", "daysLeft": 5, "difficulty": "Hard"}
+{"id": "pl012", "title": "Finish the group project slides", "expect_type": "mixed", "category": "academic", "daysLeft": 3, "difficulty": "Medium"}
+{"id": "pl013", "title": "Write a cover letter for a marketing internship", "expect_type": "mixed", "category": "work", "daysLeft": 2, "difficulty": "Medium"}
+{"id": "pl014", "title": "Read and summarise a research paper on sleep and memory", "expect_type": "mixed", "category": "academic", "daysLeft": 3, "difficulty": "Medium", "description": "Read the paper and write a one page summary"}
+{"id": "pl015", "title": "Cook chicken biryani for four people", "expect_type": "do", "category": "home", "daysLeft": 1, "difficulty": "Medium"}
+{"id": "pl016", "title": "Clean and organise my room", "expect_type": "do", "category": "home", "daysLeft": 2, "difficulty": "Easy"}
+{"id": "pl017", "title": "Pack for a three day trip", "expect_type": "do", "category": "personal", "daysLeft": 1, "difficulty": "Easy"}
+{"id": "pl018", "title": "Do laundry and fold all the clothes", "expect_type": "do", "category": "home", "daysLeft": 1, "difficulty": "Easy"}
+{"id": "pl019", "title": "Declutter my study desk", "expect_type": "do", "category": "home", "daysLeft": 2, "difficulty": "Easy"}
+{"id": "pl020", "title": "Assemble the new bookshelf", "expect_type": "do", "category": "home", "daysLeft": 3, "difficulty": "Medium"}
+{"id": "pl021", "title": "Fix the login bug in my web project", "expect_type": "do", "category": "work", "daysLeft": 3, "difficulty": "Hard"}
+{"id": "pl022", "title": "Email my professor to ask for an extension", "expect_type": "do", "category": "academic", "daysLeft": 1, "difficulty": "Easy"}
+{"id": "pl023", "title": "Submit my scholarship application", "expect_type": "do", "category": "finance", "daysLeft": 5, "difficulty": "Medium"}
+{"id": "pl024", "title": "Plan my sister's birthday party", "expect_type": "do", "category": "social", "daysLeft": 9, "difficulty": "Medium"}

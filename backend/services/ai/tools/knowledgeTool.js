@@ -20,6 +20,11 @@ const CUSTOM_SOURCE_TYPES = new Set([
   'curated_strategy', 'psychology_lens', 'motivation', 'clinical_framework'
 ]);
 
+// Curated strategies were uploaded to Pinecone without a source_type, so the type alone cannot find them.
+// Their ids always start with manas_ / coping_ / therapy_, so those count as custom too.
+const CUSTOM_ID = /^(manas|coping|therapy)_/;
+const isCustom = (m) => CUSTOM_SOURCE_TYPES.has(m.metadata?.source_type) || CUSTOM_ID.test(String(m.id || ''));
+
 const CATEGORIES = ['all', 'coping_strategy', 'behavioral_therapy', 'behavioral_strategy', 'psychology_lens', 'motivation', 'exercise', 'habit_formation', 'emotion_regulation', 'executive_function_interventions', 'diagnosis_treatment_guideline', 'diagnostic_practice_synthesis', 'college_student_consensus', 'misinformation_correction_school_practice'];
 
 /**
@@ -42,8 +47,8 @@ async function retrieveKnowledge(query, category = 'all', opts = {}) {
   const relevant = matches.filter((m) => (m.score ?? 0) >= threshold);
   if (relevant.length === 0) return { items: [], reason: 'No highly relevant research or strategies found for this exact query.', topScores };
 
-  const papers = relevant.filter((m) => !CUSTOM_SOURCE_TYPES.has(m.metadata?.source_type));
-  const custom = relevant.filter((m) => CUSTOM_SOURCE_TYPES.has(m.metadata?.source_type));
+  const papers = relevant.filter((m) => !isCustom(m));
+  const custom = relevant.filter((m) => isCustom(m));
 
   let selPapers = papers.slice(0, PAPER_SLOTS);
   let selCustom = custom.slice(0, CUSTOM_SLOTS);
@@ -59,7 +64,7 @@ async function retrieveKnowledge(query, category = 'all', opts = {}) {
       score: m.score,
       title: md.document_title || 'Unknown Document',
       category: md.category || 'unknown',
-      sourceType: md.source_type || 'unknown',
+      sourceType: md.source_type || (CUSTOM_ID.test(String(m.id || '')) ? 'curated_strategy' : 'unknown'),
       trust: md.trust_score !== undefined ? md.trust_score : 'Unknown',
       citation: md.source_citation || '',
       text: md.text || '',

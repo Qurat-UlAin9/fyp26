@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -29,6 +29,7 @@ import {
 } from 'lucide-react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useAppData, todayISO } from '../../contexts/AppDataContext';
+import { getLatestADHDAssessment, getLatestEFAssessment } from '../../services/api';
 import { useProductivity } from '../../contexts/ProductivityContext';
 import CoinBalancePill from '../../components/common/CoinBalancePill';
 import AnimatedOrbsBackground from '../../components/common/AnimatedOrbsBackground';
@@ -238,6 +239,11 @@ function UpNextCard({ nextTask, onStartFocus, onOpen, isDark, colors }) {
 
 export default function HomeScreen() {
   const { theme, isDark, stats } = useTheme();
+  // Warm the saved results so the result screens and Profile open instantly
+  useEffect(() => {
+    getLatestADHDAssessment().catch(() => {});
+    getLatestEFAssessment().catch(() => {});
+  }, []);
   const {
     profile,
     tasks,
@@ -461,6 +467,30 @@ export default function HomeScreen() {
         ) : null}
 
         <MoodCheckInCard />
+
+        <TouchableOpacity
+          activeOpacity={0.9}
+          onPress={() => navigation.navigate('Reports')}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            backgroundColor: theme.card,
+            borderColor: theme.border,
+            borderWidth: 1,
+            borderRadius: 18,
+            padding: 14,
+            marginBottom: 14,
+          }}
+        >
+          <View style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: theme.accentGradient[0], alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
+            <Text style={{ fontSize: 20 }}>📈</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: theme.text, fontWeight: '800', fontSize: 15 }}>My Insights</Text>
+            <Text style={{ color: theme.textSecondary, fontSize: 12, marginTop: 2 }}>Tasks, focus, habits, mood and screening over time</Text>
+          </View>
+          <Text style={{ color: theme.textSecondary, fontSize: 20 }}>›</Text>
+        </TouchableOpacity>
 
         <UpNextCard
           nextTask={nextTask}

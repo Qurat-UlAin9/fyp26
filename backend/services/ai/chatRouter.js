@@ -64,6 +64,7 @@ const isGeneralQuestion = (t) => GENERAL_QUESTION.test(t) && !PERSONAL_REQUEST.t
 const ACTION_PATTERNS = [
   /\b(?:add|create|make|set up|start|track|build|delete|remove|update|change|log|tick|mark)\b[^.?!]{0,40}\b(?:habits?)\b/,
   /\b(?:my )?(?:habits?|streaks?)\b[^.?!]{0,20}\b(?:list|status|how am i|progress)\b/,
+  /\b(?:my )?streaks?\b[^.?!]{0,20}\b(?:going|doing|looking|so far)\b/,
   /\bi (?:did|completed|finished|meditated|journaled|walked|exercised|worked out|drank)\b[^.?!]{0,30}\b(?:habit|today|walk|meditation|workout|journal)\b/,
   /\b(?:start|begin|set|run|schedule)\b[^.?!]{0,30}\b(?:focus|pomodoro|timer|session)\b/,
   /\bfocus (?:session|timer)\b/,

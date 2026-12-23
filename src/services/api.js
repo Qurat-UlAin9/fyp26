@@ -642,19 +642,50 @@ export async function suggestSubtasks(title, { category, subject, deadline } = {
  * so no user_id needs to be sent from the client.
  */
 export async function submitAssessment(answers) {
-  return request('/api/assessments', {
+  const saved = await request('/api/assessments', {
     method: 'POST',
     body: JSON.stringify({ answers }),
   });
+  if (saved && saved.id) latestCache.adhd = saved;
+  return saved;
 }
 
 export async function getAssessments() {
   return request('/api/assessments');
 }
 
+// Latest results are kept in memory. The result screens and Profile show the saved copy at once and a
+// fresh copy is fetched quietly for the next visit; a new submission replaces it immediately.
+const latestCache = { adhd: undefined, ef: undefined };
+export function clearAssessmentCache() {
+  latestCache.adhd = undefined;
+  latestCache.ef = undefined;
+}
+
+async function fetchLatest(kind) {
+  const base = kind === 'adhd' ? '/api/assessments' : '/api/executive-function';
+  let row;
+  try {
+    row = (await request(`${base}/latest`))?.data ?? null; // one small row
+  } catch {
+    const list = (await request(base))?.data; // older backend without /latest
+    row = Array.isArray(list) && list.length ? list[0] : null;
+  }
+  latestCache[kind] = row;
+  return row;
+}
+
 export async function getLatestADHDAssessment() {
-  const { data } = await getAssessments();
-  return Array.isArray(data) && data.length > 0 ? data[0] : null;
+  const fresh = fetchLatest('adhd');
+  if (latestCache.adhd !== undefined) {
+    fresh.catch(() => {});
+    return latestCache.adhd;
+  }
+  return fresh;
+}
+
+export async function getAssessmentHistory() {
+  return (await request('/api/assessments/history'))?.data || [];
 }
 
 /* =========================================================
@@ -662,10 +693,12 @@ export async function getLatestADHDAssessment() {
 ========================================================= */
 
 export async function submitEFAssessment(responses) {
-  return request('/api/executive-function', {
+  const saved = await request('/api/executive-function', {
     method: 'POST',
     body: JSON.stringify({ responses }),
   });
+  if (saved && saved.id) latestCache.ef = saved;
+  return saved;
 }
 
 export async function getEFAssessments() {
@@ -673,8 +706,16 @@ export async function getEFAssessments() {
 }
 
 export async function getLatestEFAssessment() {
-  const { data } = await getEFAssessments();
-  return Array.isArray(data) && data.length > 0 ? data[0] : null;
+  const fresh = fetchLatest('ef');
+  if (latestCache.ef !== undefined) {
+    fresh.catch(() => {});
+    return latestCache.ef;
+  }
+  return fresh;
+}
+
+export async function getEFHistory() {
+  return (await request('/api/executive-function/history'))?.data || [];
 }
 
 // Remove the old submitFeedback and fetchChatHistory that used "api.post" and "api.get"
@@ -687,8 +728,8 @@ export async function submitFeedback(messageId, rating) {
   });
 }
 
-export async function fetchChatHistory() {
-  return request('/api/ai/history');
+export async function fetchChatHistory(conversationId = null) {
+  return request(conversationId ? `/api/ai/history?conversationId=${encodeURIComponent(conversationId)}` : '/api/ai/history');
 }
 
 /* =========================================================
@@ -696,6 +737,8 @@ export async function fetchChatHistory() {
 ========================================================= */
 
 const postJson = (path, body) => request(path, { method: 'POST', body: JSON.stringify(body || {}) });
+
+export const fetchChatSessions = () => request('/api/ai/sessions');
 
 export const fetchRewards = () => request('/api/rewards');
 export const importRewards = (local) => postJson('/api/rewards/import', local);

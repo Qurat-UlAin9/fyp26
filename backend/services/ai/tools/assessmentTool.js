@@ -1,112 +1,34 @@
 // backend/services/ai/tools/assessmentTool.js
-//
-// Supersedes the "USER SCREENING CONTEXT" block we added to
-// promptBuilder.js earlier. That version injected ADHD + EF scores into
-// EVERY system prompt regardless of relevance. Now that we're moving to
-// tool-calling, this is strictly better: the model only pulls this data
-// when it's actually answering something related to the user's profile,
-// saving tokens on unrelated turns (e.g. "recommend a podcast").
-//
-// Once graph.js is wired up with these tools, you can remove the
-// buildScreeningContext() call from promptBuilder.js -- keep the guardrail
-// language (self-reported, not a diagnosis) here instead, since these tool
-// descriptions are what the model actually reads before deciding to call them.
 
 const { tool } = require('@langchain/core/tools');
 const { z } = require('zod');
 const { supabaseAdmin } = require('../../../config/supabase');
 
+// Used by the get_ef_assessment_summary tool
 const EF_DIMENSION_LABELS = {
-  SistemaAtencionalSupervisor: 'Attention/Supervisory System',
-  RegulacionDeliberadaEmocion: 'Emotion Regulation',
-  MonitorizacionConscieteResponsabilidades: 'Monitoring Responsibilities',
-  Verificaciondelaconducta: 'Verification of Conduct',
-  Organizacionelemnetostareas: 'Organization of Tasks',
-  Controlinhibitorio: 'Inhibitory Control',
-  tomadedecisiones: 'Decision Making',
+  SistemaAtencionalSupervisor: 'AttentionSupervisorySystem',
+  RegulacionDeliberadaEmocion: 'EmotionRegulation',
+  MonitorizacionConscieteResponsabilidades: 'MonitoringResponsibilities',
+  Verificaciondelaconducta: 'VerificationOfConduct',
+  Organizacionelemnetostareas: 'OrganizationOfTasks',
+  Controlinhibitorio: 'InhibitoryControl',
+  tomadedecisiones: 'DecisionMaking',
 };
 
-const getADHDScreeningSummary = tool(
-  async (_input, config) => {
-    const userId = config?.configurable?.userId;
-    if (!userId) return 'Error: no authenticated user in context.';
+// Readable names for the coach's prompt (USER CONTEXT block)
+const EF_READABLE_LABELS = {
+  SistemaAtencionalSupervisor: 'Attention control',
+  RegulacionDeliberadaEmocion: 'Emotion regulation',
+  MonitorizacionConscieteResponsabilidades: 'Monitoring responsibilities',
+  Verificaciondelaconducta: 'Checking own behavior',
+  Organizacionelemnetostareas: 'Organizing tasks',
+  Controlinhibitorio: 'Inhibitory control',
+  tomadedecisiones: 'Decision making',
+};
 
-    const { data, error } = await supabaseAdmin
-      .from('assessments')
-      .select('score, max_score, percentage, predicted_label, created_at')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    if (error) return `Error fetching ADHD screening: ${error.message}`;
-    if (!data) return 'This user has not completed the ADHD screening yet.';
-
-    return (
-      `Self-reported ADHD screening (ASRS-based, NOT a diagnosis): ${data.percentage}% ` +
-      `(${data.score}/${data.max_score}), model output: ${data.predicted_label}. ` +
-      `Use only to adjust tone/approach -- never state or imply the user has ADHD.`
-    );
-  },
-  {
-    name: 'get_adhd_screening_summary',
-    description:
-      "Look up the user's most recent self-reported ADHD screening result. Use this only when " +
-      "it would genuinely help tailor advice (e.g. they ask why tasks feel hard, or want more " +
-      "structure) -- not on unrelated turns. Self-reported screening, never a diagnosis.",
-    schema: z.object({}),
-  }
-);
-
-const getEFAssessmentSummary = tool(
-  async (_input, config) => {
-    const userId = config?.configurable?.userId;
-    if (!userId) return 'Error: no authenticated user in context.';
-
-    const { data, error } = await supabaseAdmin
-      .from('ef_assessments')
-      .select('dimension_scores, created_at')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    if (error) return `Error fetching EF assessment: ${error.message}`;
-    if (!data) return 'This user has not completed the Executive Function assessment yet.';
-
-    const lines = Object.entries(data.dimension_scores || {}).map(([key, score]) => {
-      const label = EF_DIMENSION_LABELS[key] || key;
-      const pct = Math.round(score.normalized0to100 ?? 0);
-      return `- ${label}: ${pct}%${score.status === 'partial' ? ' (approximate)' : ''}`;
-    });
-
-    return (
-      `Self-reported Executive Function assessment (higher % = fewer self-reported difficulties, ` +
-      `NOT a diagnosis):\n${lines.join('\n')}\n` +
-      `Use only to tailor which tool/approach to suggest -- never cite these numbers back to the ` +
-      `user as clinical findings.`
-    );
-  },
-  {
-    name: 'get_ef_assessment_summary',
-    description:
-      "Look up the user's most recent Executive Function assessment across all 7 dimensions " +
-      "(attention, emotion regulation, organization, etc). Use this when deciding which tool to " +
-      "suggest (e.g. low Organization -> lean on create_task with more structure) or when the " +
-      "user asks about their own patterns. Self-reported, never a diagnosis.",
-    schema: z.object({}),
-  }
-);
-
-// ---------------------------------------------------------------------------
-// Plain async functions (NOT LangChain tools) used by graph.js to inject
-// context into the system prompt. graph.js was importing fetchADHDScreening /
-// fetchEFSummary from this file, but they did not exist, so the screening
-// context was always "Unknown".
-//
-// Both throw on a database error (graph.js catches and falls back) and
-// return null when the user has not completed the assessment.
-// ---------------------------------------------------------------------------
+// =========================================================
+// PLAIN ASYNC FUNCTIONS
+// =========================================================
 
 async function fetchADHDScreening(userId) {
   const { data, error } = await supabaseAdmin
@@ -118,19 +40,23 @@ async function fetchADHDScreening(userId) {
     .maybeSingle();
 
   if (error) throw new Error(error.message);
-  return data || null;
+  if (!data) return null;
+
+  const pct = Number(data.percentage) || 0;
+  let level = 'Unknown';
+  if (pct >= 70) level = 'High';
+  else if (pct >= 45) level = 'Moderate';
+  else level = 'Low';
+
+  return {
+    asrs_level: level,
+    percentage: pct,
+    score: data.score ?? null,
+    max_score: data.max_score ?? null,
+    predicted_label: data.predicted_label,
+  };
 }
 
-/**
- * @returns {Promise<null | {
- *   created_at: string,
- *   dimensions: { key: string, label: string, pct: number, status: 'exact' | 'partial' }[]
- * }>}
- *
- * Dimensions are returned in a FIXED order (the order of EF_DIMENSION_LABELS),
- * never sorted by score, so nothing downstream can accidentally present a
- * "weakest" or "strongest" area. There is intentionally no overall score.
- */
 async function fetchEFSummary(userId) {
   const { data, error } = await supabaseAdmin
     .from('ef_assessments')
@@ -141,23 +67,83 @@ async function fetchEFSummary(userId) {
     .maybeSingle();
 
   if (error) throw new Error(error.message);
-  if (!data || !data.dimension_scores) return null;
+  if (!data) return null;
 
-  const dimensions = Object.keys(EF_DIMENSION_LABELS)
-    .filter((key) => Number.isFinite(data.dimension_scores[key]?.normalized0to100))
-    .map((key) => ({
+  const scores = data.dimension_scores && typeof data.dimension_scores === 'object' ? data.dimension_scores : {};
+  let weakestKey = null;
+  let weakestScore = Infinity;
+  const dimensions = [];
+
+  for (const [key, val] of Object.entries(scores)) {
+    const raw = val?.normalized0to100;
+    if (raw === null || raw === undefined || !Number.isFinite(Number(raw))) continue;
+    const pct = Number(raw);
+
+    dimensions.push({
       key,
-      label: EF_DIMENSION_LABELS[key],
-      pct: Math.round(data.dimension_scores[key].normalized0to100),
-      status: data.dimension_scores[key].status === 'exact' ? 'exact' : 'partial',
-    }));
+      label: EF_READABLE_LABELS[key] || key,
+      pct: Math.round(pct),
+      status: val?.approximate === true || val?.status === 'approximate' ? 'approximate' : 'exact',
+    });
 
-  return { created_at: data.created_at, dimensions };
+    if (pct < weakestScore) {
+      weakestScore = pct;
+      weakestKey = key;
+    }
+  }
+
+  return {
+    weak_ef_dimension: EF_DIMENSION_LABELS[weakestKey] || 'Unknown',
+    scores,
+    dimensions, // always an array: the coach prompt relies on it
+  };
 }
 
+// =========================================================
+// LANGCHAIN TOOL WRAPPERS
+// =========================================================
+
+const getADHDScreeningSummary = tool(
+  async (_input, config) => {
+    const userId = config?.configurable?.userId;
+    if (!userId) return 'Error: no authenticated user in context.';
+    try {
+      const result = await fetchADHDScreening(userId);
+      if (!result) return 'No ADHD screening found.';
+      return `ASRS: ${result.percentage}%, Level: ${result.asrs_level}.`;
+    } catch (e) {
+      return `Error: ${e.message}`;
+    }
+  },
+  {
+    name: 'get_adhd_screening_summary',
+    description: "Look up the user's most recent ADHD screening result.",
+    schema: z.object({}),
+  }
+);
+
+const getEFAssessmentSummary = tool(
+  async (_input, config) => {
+    const userId = config?.configurable?.userId;
+    if (!userId) return 'Error: no authenticated user in context.';
+    try {
+      const result = await fetchEFSummary(userId);
+      if (!result) return 'No EF assessment found.';
+      return `Weakest EF: ${result.weak_ef_dimension}.`;
+    } catch (e) {
+      return `Error: ${e.message}`;
+    }
+  },
+  {
+    name: 'get_ef_assessment_summary',
+    description: "Look up the user's most recent EF assessment.",
+    schema: z.object({}),
+  }
+);
+
 module.exports = {
-  getADHDScreeningSummary,
-  getEFAssessmentSummary,
   fetchADHDScreening,
   fetchEFSummary,
-};
+  getADHDScreeningSummary,
+  getEFAssessmentSummary,
+};chy 

@@ -232,10 +232,17 @@ export async function scheduleStepReminders(task) {
     try {
       await Notifications.scheduleNotificationAsync({
         content: {
-          title: `Time for: ${step.title}`,
-          body: `${task.title}${step.durationMins ? ` · ${step.durationMins} min` : ''}`,
+          title: `Time to focus: ${step.title}`,
+          body: `${task.title}${step.durationMins ? ` · ${step.durationMins} min` : ''}. Tap to start a focus session.`,
           categoryIdentifier: CATEGORY_TASK,
-          data: { taskId: task.id, subtaskId: step.id, kind: 'step-reminder' },
+          data: {
+            taskId: task.id,
+            subtaskId: step.id,
+            kind: 'step-reminder',
+            taskTitle: task.title,
+            stepTitle: step.title,
+            minutes: step.durationMins || 25,
+          },
         },
         trigger: { type: T.DATE, date: when, channelId: CHANNEL_ID },
       });

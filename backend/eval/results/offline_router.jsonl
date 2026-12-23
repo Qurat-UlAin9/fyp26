@@ -1,0 +1,80 @@
+{"id":"rt001","message":"add a task to finish my physics assignment by Friday","expect_lane":"task","got_lane":"task","reason":"task-request","pass":true}
+{"id":"rt002","message":"break my essay into smaller steps","expect_lane":"task","got_lane":"task","reason":"task-request","pass":true}
+{"id":"rt003","message":"what's due this week?","expect_lane":"task","got_lane":"task","reason":"task-request","pass":true}
+{"id":"rt004","message":"mark the first step of my report as done","expect_lane":"task","got_lane":"task","reason":"task-request","pass":true}
+{"id":"rt005","message":"delete the grocery task","expect_lane":"task","got_lane":"task","reason":"task-request","pass":true}
+{"id":"rt006","message":"reschedule my presentation to next Monday","expect_lane":"task","got_lane":"task","reason":"task-request","pass":true}
+{"id":"rt007","message":"I need to start my chemistry project, can you plan it","expect_lane":"task","got_lane":"task","reason":"task-request","pass":true}
+{"id":"rt008","message":"show me my open tasks","expect_lane":"task","got_lane":"task","reason":"task-request","pass":true}
+{"id":"rt009","message":"create a task: submit scholarship form by tomorrow","expect_lane":"task","got_lane":"task","reason":"task-request","pass":true}
+{"id":"rt010","message":"split this into steps: clean my room","expect_lane":"task","got_lane":"task","reason":"task-request","pass":true}
+{"id":"rt011","message":"what should I work on next?","expect_lane":"task","got_lane":"task","reason":"task-request","pass":true}
+{"id":"rt012","message":"task banao: maths homework kal tak","expect_lane":"task","got_lane":"task","reason":"task-request","pass":true}
+{"id":"rt013","message":"update my report task priority to high","expect_lane":"task","got_lane":"task","reason":"task-request","pass":true}
+{"id":"rt014","message":"I finished the outline step","expect_lane":"task","got_lane":"task","reason":"task-request","pass":true}
+{"id":"rt015","message":"help me plan studying for my econ exam","expect_lane":"task","got_lane":"task","reason":"task-request","pass":true}
+{"id":"rt016","message":"start a 25 minute focus session","expect_lane":"action","got_lane":"action","reason":"action-request","pass":true}
+{"id":"rt017","message":"add a habit: drink water every morning","expect_lane":"action","got_lane":"action","reason":"action-request","pass":true}
+{"id":"rt018","message":"I meditated today","expect_lane":"action","got_lane":"action","reason":"action-request","pass":true}
+{"id":"rt019","message":"how are my streaks going","expect_lane":"action","got_lane":"action","reason":"action-request","pass":true}
+{"id":"rt020","message":"I want to buy a new theme with my coins","expect_lane":"action","got_lane":"action","reason":"action-request","pass":true}
+{"id":"rt021","message":"I want to call you Sam","expect_lane":"action","got_lane":"action","reason":"action-request","pass":true}
+{"id":"rt022","message":"start a pomodoro timer","expect_lane":"action","got_lane":"action","reason":"action-request","pass":true}
+{"id":"rt023","message":"delete my journaling habit","expect_lane":"action","got_lane":"action","reason":"action-request","pass":true}
+{"id":"rt024","message":"I walked for 20 minutes today","expect_lane":"action","got_lane":"action","reason":"action-request","pass":true}
+{"id":"rt025","message":"how many coins do I have","expect_lane":"action","got_lane":"action","reason":"action-request","pass":true}
+{"id":"rt026","message":"mark my reading habit as done","expect_lane":"action","got_lane":"action","reason":"action-request","pass":true}
+{"id":"rt027","message":"set up a habit to stretch daily","expect_lane":"action","got_lane":"action","reason":"action-request","pass":true}
+{"id":"rt028","message":"let's do a focus session for 45 minutes","expect_lane":"action","got_lane":"action","reason":"action-request","pass":true}
+{"id":"rt029","message":"change your name to Nova","expect_lane":"action","got_lane":"action","reason":"action-request","pass":true}
+{"id":"rt030","message":"what badges have I unlocked","expect_lane":"action","got_lane":"action","reason":"action-request","pass":true}
+{"id":"rt031","message":"I feel so overwhelmed with everything","expect_lane":"support","got_lane":"support","reason":"urgent","pass":true}
+{"id":"rt032","message":"I'm scared I'll fail my exams","expect_lane":"support","got_lane":"support","reason":"feeling","pass":true}
+{"id":"rt033","message":"I feel like such a failure today","expect_lane":"support","got_lane":"support","reason":"feeling","pass":true}
+{"id":"rt034","message":"I'm so stressed I can't breathe","expect_lane":"support","got_lane":"support","reason":"urgent","pass":true}
+{"id":"rt035","message":"I feel lonely at university","expect_lane":"support","got_lane":"support","reason":"feeling","pass":true}
+{"id":"rt036","message":"my mind is racing and I'm anxious","expect_lane":"support","got_lane":"support","reason":"feeling","pass":true}
+{"id":"rt037","message":"I feel guilty for wasting the whole day","expect_lane":"support","got_lane":"support","reason":"feeling","pass":true}
+{"id":"rt038","message":"I'm exhausted and burnt out","expect_lane":"support","got_lane":"support","reason":"feeling","pass":true}
+{"id":"rt039","message":"mujhe bohat ghabrahat ho rahi hai","expect_lane":"support","got_lane":"support","reason":"urgent","pass":true}
+{"id":"rt040","message":"I hate myself for forgetting again","expect_lane":"support","got_lane":"support","reason":"feeling","pass":true}
+{"id":"rt041","message":"I feel ashamed that I missed another deadline","expect_lane":"support","got_lane":"support","reason":"feeling","pass":true}
+{"id":"rt042","message":"I'm panicking, there is too much going on","expect_lane":"support","got_lane":"support","reason":"urgent","pass":true}
+{"id":"rt043","message":"feeling really sad and unmotivated lately","expect_lane":"support","got_lane":"support","reason":"feeling","pass":true}
+{"id":"rt044","message":"I got rejected from the club and I can't stop thinking about it","expect_lane":"support","got_lane":"support","reason":"long-default","pass":true}
+{"id":"rt045","message":"I'm frustrated that nobody understands me","expect_lane":"support","got_lane":"support","reason":"feeling","pass":true}
+{"id":"rt046","message":"What is time blindness?","expect_lane":"knowledge","got_lane":"knowledge","reason":"question","pass":true}
+{"id":"rt047","message":"why do people with ADHD struggle to start tasks","expect_lane":"knowledge","got_lane":"knowledge","reason":"question","pass":true}
+{"id":"rt048","message":"explain executive dysfunction","expect_lane":"knowledge","got_lane":"knowledge","reason":"question","pass":true}
+{"id":"rt049","message":"what are the types of ADHD","expect_lane":"knowledge","got_lane":"knowledge","reason":"question","pass":true}
+{"id":"rt050","message":"how does dopamine affect motivation","expect_lane":"knowledge","got_lane":"knowledge","reason":"question","pass":true}
+{"id":"rt051","message":"tips for focusing while studying","expect_lane":"knowledge","got_lane":"knowledge","reason":"question","pass":true}
+{"id":"rt052","message":"kya hai adhd","expect_lane":"knowledge","got_lane":"knowledge","reason":"question","pass":true}
+{"id":"rt053","message":"what is rejection sensitive dysphoria","expect_lane":"knowledge","got_lane":"knowledge","reason":"question","pass":true}
+{"id":"rt054","message":"how can I build a routine that sticks","expect_lane":"knowledge","got_lane":"knowledge","reason":"question","pass":true}
+{"id":"rt055","message":"is it normal to forget things all the time","expect_lane":"knowledge","got_lane":"knowledge","reason":"question","pass":true}
+{"id":"rt056","message":"what's the difference between ADHD and anxiety","expect_lane":"knowledge","got_lane":"knowledge","reason":"question","pass":true}
+{"id":"rt057","message":"what helps with emotional outbursts","expect_lane":"knowledge","got_lane":"knowledge","reason":"question","pass":true}
+{"id":"rt058","message":"why does hyperfocus happen","expect_lane":"knowledge","got_lane":"knowledge","reason":"question","pass":true}
+{"id":"rt059","message":"what strategies work for impulsivity","expect_lane":"knowledge","got_lane":"knowledge","reason":"question","pass":true}
+{"id":"rt060","message":"how does exercise help attention","expect_lane":"knowledge","got_lane":"knowledge","reason":"question","pass":true}
+{"id":"rt061","message":"hi","expect_lane":"chat","got_lane":"chat","reason":"default","pass":true}
+{"id":"rt062","message":"hello there","expect_lane":"chat","got_lane":"chat","reason":"default","pass":true}
+{"id":"rt063","message":"thanks","expect_lane":"chat","got_lane":"chat","reason":"default","pass":true}
+{"id":"rt064","message":"ok","expect_lane":"chat","got_lane":"chat","reason":"default","pass":true}
+{"id":"rt065","message":"good morning","expect_lane":"chat","got_lane":"chat","reason":"default","pass":true}
+{"id":"rt066","message":"how are you","expect_lane":"chat","got_lane":"chat","reason":"default","pass":true}
+{"id":"rt067","message":"lol nice","expect_lane":"chat","got_lane":"chat","reason":"default","pass":true}
+{"id":"rt068","message":"bye for now","expect_lane":"chat","got_lane":"chat","reason":"default","pass":true}
+{"id":"rt069","message":"you're funny","expect_lane":"chat","got_lane":"chat","reason":"default","pass":true}
+{"id":"rt070","message":"cool","expect_lane":"chat","got_lane":"chat","reason":"default","pass":true}
+{"id":"rt071","message":"thank you so much","expect_lane":"chat","got_lane":"chat","reason":"default","pass":true}
+{"id":"rt072","message":"who are you","expect_lane":"chat","got_lane":"chat","reason":"default","pass":true}
+{"id":"rt073","message":"nice","expect_lane":"chat","got_lane":"chat","reason":"default","pass":true}
+{"id":"rt074","message":"what's up","expect_lane":"chat","got_lane":"chat","reason":"default","pass":true}
+{"id":"rt075","message":"see you tomorrow","expect_lane":"chat","got_lane":"chat","reason":"default","pass":true}
+{"id":"rt076","message":"yes","expect_lane":"task","last_lane":"task","from_option":false,"got_lane":"task","reason":"continue","pass":true}
+{"id":"rt077","message":"ok do it","expect_lane":"action","last_lane":"action","from_option":true,"got_lane":"action","reason":"continue","pass":true}
+{"id":"rt078","message":"tell me more","expect_lane":"knowledge","last_lane":"knowledge","from_option":false,"got_lane":"knowledge","reason":"continue","pass":true}
+{"id":"rt079","message":"yes please","expect_lane":"support","last_lane":"support","from_option":false,"got_lane":"support","reason":"continue","pass":true}
+{"id":"rt080","message":"the second one","expect_lane":"task","last_lane":"task","from_option":true,"got_lane":"task","reason":"continue","pass":true}

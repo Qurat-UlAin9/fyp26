@@ -1,0 +1,95 @@
+{
+  "total_chunks": 668,
+  "documents_or_files": 124,
+  "words_mean": 257.1,
+  "words_median": 300.0,
+  "words_min": 54,
+  "words_max": 300,
+  "by_origin": {
+    "paper chunks": 487,
+    "custom strategies": 181
+  },
+  "by_source_type": {
+    "curated_strategy": 162,
+    "expert_consensus_statement": 83,
+    "dissertation": 76,
+    "clinical_guideline": 70,
+    "unknown": 59,
+    "network_meta_analysis": 48,
+    "narrative_review": 44,
+    "meta_analysis": 37,
+    "systematic_review_meta_analysis": 35,
+    "guideline_synthesis": 31,
+    "applied_practitioner_commentary": 13,
+    "psychology_lens": 5,
+    "motivation": 5
+  },
+  "by_category": {
+    "behavioral_strategy": 110,
+    "exercise": 85,
+    "college_student_consensus": 83,
+    "emotion_regulation": 81,
+    "executive_function_interventions": 76,
+    "diagnosis_treatment_guideline": 70,
+    "unclassified": 50,
+    "habit_formation": 35,
+    "diagnostic_practice_synthesis": 31,
+    "behavioral_therapy": 18,
+    "misinformation_correction_school_practice": 13,
+    "coping_strategy": 6,
+    "psychology_lens": 5,
+    "motivation": 5
+  },
+  "by_tier": {
+    "2": 234,
+    "practitioner": 152,
+    "3": 120,
+    "1": 70,
+    "4": 63,
+    "unknown": 9,
+    "clinical_framework": 8,
+    "popular_framing": 5,
+    "quote_context": 5,
+    "research_backed": 2
+  },
+  "by_trust_band": {
+    "high (>=0.7)": 433,
+    "medium (0.4-0.7)": 219,
+    "low (<0.4)": 16
+  },
+  "trust_values": {
+    "0.3": 16,
+    "0.4": 14,
+    "0.5": 155,
+    "0.55": 1,
+    "0.6": 31,
+    "0.65": 18,
+    "0.7": 3,
+    "0.75": 120,
+    "0.8": 1,
+    "0.85": 237,
+    "0.9": 1,
+    "0.95": 71
+  },
+  "queries": {
+    "total": 52,
+    "by_type": {
+      "wellbeing": 38,
+      "subject": 9,
+      "offtopic": 5
+    },
+    "by_category": {
+      "AttentionSupervisorySystem": 6,
+      "EmotionRegulation": 5,
+      "MonitoringResponsibilities": 5,
+      "VerificationOfConduct": 3,
+      "OrganizationOfTasks": 5,
+      "InhibitoryControl": 5,
+      "DecisionMaking": 4,
+      "RejectionSensitiveDysphoria": 5,
+      "General": 9,
+      "OffTopic": 5
+    },
+    "mean_words": 9.2
+  }
+}

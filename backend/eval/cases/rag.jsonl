@@ -1,0 +1,52 @@
+{"id": "rg001", "category": "AttentionSupervisorySystem", "type": "wellbeing", "query": "I zone out in the middle of lectures and lose track of what the teacher said", "expect_any": ["attention", "focus", "distract", "mind wander"]}
+{"id": "rg002", "category": "AttentionSupervisorySystem", "type": "wellbeing", "query": "what helps me stay focused when studying for hours", "expect_any": ["focus", "attention", "break", "timer", "pomodoro"]}
+{"id": "rg003", "category": "AttentionSupervisorySystem", "type": "wellbeing", "query": "I keep getting distracted by my phone while working", "expect_any": ["distract", "phone", "attention", "focus"]}
+{"id": "rg004", "category": "AttentionSupervisorySystem", "type": "wellbeing", "query": "my mind wanders when I read and I have to reread the same page", "expect_any": ["attention", "read", "focus", "mind wander"]}
+{"id": "rg005", "category": "AttentionSupervisorySystem", "type": "subject", "query": "what is hyperfocus in ADHD", "expect_any": ["hyperfocus", "focus"]}
+{"id": "rg006", "category": "AttentionSupervisorySystem", "type": "wellbeing", "query": "how can I focus better in a noisy environment", "expect_any": ["focus", "attention", "noise", "environment", "distract"]}
+{"id": "rg007", "category": "EmotionRegulation", "type": "wellbeing", "query": "I get angry really fast and then regret what I said", "expect_any": ["emotion", "anger", "regulat", "impuls"]}
+{"id": "rg008", "category": "EmotionRegulation", "type": "wellbeing", "query": "my mood swings a lot during the day and I can't control it", "expect_any": ["emotion", "mood", "regulat"]}
+{"id": "rg009", "category": "EmotionRegulation", "type": "wellbeing", "query": "what can I do when I feel emotionally overwhelmed", "expect_any": ["emotion", "overwhelm", "regulat", "calm", "breath"]}
+{"id": "rg010", "category": "EmotionRegulation", "type": "subject", "query": "what is emotional dysregulation in ADHD", "expect_any": ["emotion", "dysregulat", "regulat"]}
+{"id": "rg011", "category": "EmotionRegulation", "type": "wellbeing", "query": "how do I calm down quickly when I'm very frustrated", "expect_any": ["calm", "emotion", "frustrat", "breath", "regulat"]}
+{"id": "rg012", "category": "MonitoringResponsibilities", "type": "wellbeing", "query": "I keep forgetting deadlines and appointments", "expect_any": ["forget", "remind", "deadline", "calendar", "memory", "monitor"]}
+{"id": "rg013", "category": "MonitoringResponsibilities", "type": "wellbeing", "query": "how do I remember my commitments without constant reminders", "expect_any": ["remind", "remember", "commitment", "routine", "calendar"]}
+{"id": "rg014", "category": "MonitoringResponsibilities", "type": "wellbeing", "query": "I lose track of time and miss things I promised to do", "expect_any": ["time", "remind", "track", "monitor", "timer"]}
+{"id": "rg015", "category": "MonitoringResponsibilities", "type": "subject", "query": "what is time blindness", "expect_any": ["time blind", "time", "perception"]}
+{"id": "rg016", "category": "MonitoringResponsibilities", "type": "wellbeing", "query": "I forgot to reply to an important email again, what systems help", "expect_any": ["remind", "system", "routine", "forget", "list", "calendar"]}
+{"id": "rg017", "category": "VerificationOfConduct", "type": "wellbeing", "query": "I never double check my work and make careless mistakes", "expect_any": ["check", "careless", "mistake", "proofread", "review", "error"]}
+{"id": "rg018", "category": "VerificationOfConduct", "type": "wellbeing", "query": "I submit assignments without proofreading and find errors afterwards", "expect_any": ["proofread", "check", "review", "error", "mistake"]}
+{"id": "rg019", "category": "VerificationOfConduct", "type": "wellbeing", "query": "how can I build a habit of reviewing my work before sending it", "expect_any": ["review", "check", "habit", "proofread", "routine"]}
+{"id": "rg020", "category": "OrganizationOfTasks", "type": "wellbeing", "query": "my room and desk are always a mess and I can't find anything", "expect_any": ["organi", "clutter", "system", "tidy", "space"]}
+{"id": "rg021", "category": "OrganizationOfTasks", "type": "wellbeing", "query": "I don't know where to start when I have many tasks", "expect_any": ["prioriti", "start", "break", "step", "organi", "plan"]}
+{"id": "rg022", "category": "OrganizationOfTasks", "type": "wellbeing", "query": "how do I break a big project into smaller steps", "expect_any": ["break", "step", "chunk", "small", "plan"]}
+{"id": "rg023", "category": "OrganizationOfTasks", "type": "wellbeing", "query": "I can't start tasks even when I know the deadline is close", "expect_any": ["initiat", "start", "procrastinat", "task"]}
+{"id": "rg024", "category": "OrganizationOfTasks", "type": "wellbeing", "query": "how can I plan my week when everything feels urgent", "expect_any": ["plan", "prioriti", "schedule", "organi", "week"]}
+{"id": "rg025", "category": "InhibitoryControl", "type": "wellbeing", "query": "I interrupt people while they are talking and say things without thinking", "expect_any": ["interrupt", "impuls", "inhibit", "think"]}
+{"id": "rg026", "category": "InhibitoryControl", "type": "wellbeing", "query": "I make impulsive purchases and regret them later", "expect_any": ["impuls", "purchase", "inhibit", "urge", "pause"]}
+{"id": "rg027", "category": "InhibitoryControl", "type": "wellbeing", "query": "how do I stop acting on impulse in the moment", "expect_any": ["impuls", "pause", "inhibit", "urge", "stop"]}
+{"id": "rg028", "category": "InhibitoryControl", "type": "subject", "query": "what strategies help with impulsivity in ADHD", "expect_any": ["impuls", "strateg", "inhibit"]}
+{"id": "rg029", "category": "InhibitoryControl", "type": "wellbeing", "query": "I can't resist checking social media when I should be working", "expect_any": ["distract", "impuls", "resist", "urge", "social"]}
+{"id": "rg030", "category": "DecisionMaking", "type": "wellbeing", "query": "I overthink every choice and can't decide anything", "expect_any": ["decision", "choice", "decid", "overthink", "paralysis"]}
+{"id": "rg031", "category": "DecisionMaking", "type": "wellbeing", "query": "I get stuck choosing between options and then do nothing", "expect_any": ["decision", "choice", "paralysis", "option", "decid"]}
+{"id": "rg032", "category": "DecisionMaking", "type": "wellbeing", "query": "how can I make decisions faster without regretting them", "expect_any": ["decision", "decid", "choice", "criteria", "pros"]}
+{"id": "rg033", "category": "DecisionMaking", "type": "wellbeing", "query": "too many choices overwhelm me and I freeze", "expect_any": ["choice", "overwhelm", "decision", "option", "freeze"]}
+{"id": "rg034", "category": "RejectionSensitiveDysphoria", "type": "subject", "query": "what is rejection sensitive dysphoria", "expect_any": ["rejection", "dysphoria", "rsd", "sensitiv"]}
+{"id": "rg035", "category": "RejectionSensitiveDysphoria", "type": "wellbeing", "query": "a small criticism from my boss ruined my whole week", "expect_any": ["criticism", "rejection", "sensitiv", "rsd", "feedback"]}
+{"id": "rg036", "category": "RejectionSensitiveDysphoria", "type": "wellbeing", "query": "I replay conversations and worry that people are upset with me", "expect_any": ["rejection", "rumina", "sensitiv", "rsd", "worry", "replay"]}
+{"id": "rg037", "category": "RejectionSensitiveDysphoria", "type": "wellbeing", "query": "I avoid giving presentations because I'm afraid of being judged", "expect_any": ["judg", "rejection", "fear", "criticism", "anxi", "avoid"]}
+{"id": "rg038", "category": "RejectionSensitiveDysphoria", "type": "wellbeing", "query": "how do I cope when someone ignores my message and I feel rejected", "expect_any": ["rejection", "cope", "feel", "sensitiv", "rsd"]}
+{"id": "rg039", "category": "General", "type": "subject", "query": "what are the types of ADHD", "expect_any": ["inattentive", "hyperactive", "combined", "type", "presentation"]}
+{"id": "rg040", "category": "General", "type": "subject", "query": "how is ADHD diagnosed in adults", "expect_any": ["diagnos", "assess", "criteria", "clinical", "evaluat"]}
+{"id": "rg041", "category": "General", "type": "subject", "query": "what is executive function", "expect_any": ["executive", "function", "planning", "working memory", "inhibit"]}
+{"id": "rg042", "category": "General", "type": "wellbeing", "query": "does exercise help with ADHD symptoms", "expect_any": ["exercise", "physical", "aerobic", "activity"]}
+{"id": "rg043", "category": "General", "type": "wellbeing", "query": "how can I build a routine that actually sticks", "expect_any": ["habit", "routine", "cue", "consisten", "automatic"]}
+{"id": "rg044", "category": "General", "type": "wellbeing", "query": "how long does it take to form a new habit", "expect_any": ["habit", "days", "weeks", "automatic", "formation"]}
+{"id": "rg045", "category": "General", "type": "wellbeing", "query": "how can college students with ADHD manage studying", "expect_any": ["student", "college", "universit", "study", "accommodat"]}
+{"id": "rg046", "category": "General", "type": "subject", "query": "what treatments exist for ADHD", "expect_any": ["treatment", "medication", "therapy", "behavio", "cbt"]}
+{"id": "rg047", "category": "General", "type": "wellbeing", "query": "how can I help my child with ADHD stay organized at school", "expect_any": ["school", "child", "teacher", "classroom", "parent"]}
+{"id": "rg048", "category": "OffTopic", "type": "offtopic", "query": "explain how transformers work in machine learning", "expect_any": []}
+{"id": "rg049", "category": "OffTopic", "type": "offtopic", "query": "what is the capital of France", "expect_any": []}
+{"id": "rg050", "category": "OffTopic", "type": "offtopic", "query": "how do I cook chicken biryani", "expect_any": []}
+{"id": "rg051", "category": "OffTopic", "type": "offtopic", "query": "who won the football world cup in 2018", "expect_any": []}
+{"id": "rg052", "category": "OffTopic", "type": "offtopic", "query": "write me a python function to sort a list", "expect_any": []}

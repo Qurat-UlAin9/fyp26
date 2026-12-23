@@ -17,6 +17,7 @@ const {
 const { extractLinks } = require('../services/ai/coachLinks');
 const { routeMessage, applyLanePolicy } = require('../services/ai/chatRouter');
 const { buildTaskCoachContext } = require('../services/ai/context/taskCoachContext');
+const { classifyAiError, friendlyReply } = require('../services/ai/aiErrors');
 
 // Apply Auth Middleware to EVERYTHING in this file
 router.use(requireAuth);
@@ -25,33 +26,59 @@ router.use(requireAuth);
 // 1. CUSTOM ROUTES (Must be defined before the CRUD router's /:id)
 // ============================================================================
 
-// GET /api/ai/history
+// A chat is one "session". If nothing was said for this long, the next message starts a fresh session,
+// so yesterday's exercise never leaks into today's conversation.
+const SESSION_IDLE_MS = Number(process.env.CHAT_SESSION_IDLE_HOURS || 6) * 60 * 60 * 1000;
+const HISTORY_PAGE = 40;
+
+// GET /api/ai/history[?conversationId=...]
+//   no id  -> the latest active session, only while it is still live (otherwise an empty chat)
+//   an id  -> that session (used by "Earlier chats")
+// Only the newest HISTORY_PAGE messages are sent, so the phone never renders a huge list.
 router.get('/history', async (req, res) => {
   try {
     const userId = req.user?.id;
     if (!userId) return res.status(401).json({ error: 'Not authenticated.' });
 
-    const { data: conv, error: convError } = await supabaseAdmin
-      .from('ai_conversations')
-      .select('id')
-      .eq('user_id', userId)
-      .eq('status', 'active')
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    const wanted = typeof req.query.conversationId === 'string' ? req.query.conversationId : null;
 
-    if (convError) throw convError;
+    let conv = null;
+    if (wanted) {
+      const { data, error } = await supabaseAdmin
+        .from('ai_conversations').select('id, title').eq('id', wanted).eq('user_id', userId).maybeSingle();
+      if (error) throw error;
+      conv = data;
+    } else {
+      const { data, error } = await supabaseAdmin
+        .from('ai_conversations')
+        .select('id, title')
+        .eq('user_id', userId)
+        .eq('status', 'active')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      conv = data;
+    }
     if (!conv) return res.json({ data: { conversationId: null, messages: [] } });
 
-    const { data: messages, error: msgError } = await supabaseAdmin
+    const { data: newest, error: msgError } = await supabaseAdmin
       .from('ai_messages')
       .select('id, sender, message, created_at, metadata')
       .eq('conversation_id', conv.id)
-      .order('created_at', { ascending: true });
-
+      .order('created_at', { ascending: false })
+      .limit(HISTORY_PAGE);
     if (msgError) throw msgError;
 
-    const ids = (messages || []).map((m) => m.id);
+    const messages = (newest || []).reverse();
+
+    // Stale session: show a fresh chat instead (only when no specific chat was asked for)
+    const last = messages[messages.length - 1];
+    if (!wanted && last && Date.now() - new Date(last.created_at).getTime() > SESSION_IDLE_MS) {
+      return res.json({ data: { conversationId: null, messages: [], previousConversationId: conv.id } });
+    }
+
+    const ids = messages.map((m) => m.id);
     let ratingById = {};
     if (ids.length) {
       const { data: fb } = await supabaseAdmin
@@ -62,7 +89,8 @@ router.get('/history', async (req, res) => {
     return res.json({
       data: {
         conversationId: conv.id,
-        messages: (messages || []).map((m) => ({ ...m, rating: ratingById[m.id] ?? null })),
+        title: conv.title,
+        messages: messages.map((m) => ({ ...m, rating: ratingById[m.id] ?? null })),
       },
     });
   } catch (error) {
@@ -71,8 +99,42 @@ router.get('/history', async (req, res) => {
   }
 });
 
+// GET /api/ai/sessions  -> the user's recent chats, newest first (for "Earlier chats")
+router.get('/sessions', async (req, res) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) return res.status(401).json({ error: 'Not authenticated.' });
+    const { data, error } = await supabaseAdmin
+      .from('ai_conversations')
+      .select('id, title, created_at')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(20);
+    if (error) throw error;
+    return res.json({ data: data || [] });
+  } catch (error) {
+    console.error('GET /api/ai/sessions failed:', error);
+    return res.status(500).json({ error: 'Failed to load chats.' });
+  }
+});
+
 // POST /api/ai/chat
 router.post('/chat', async (req, res) => {
+  // If the coach cannot answer, the user's message is removed again, so tapping "Try again" in the app
+  // does not leave the same message twice in the chat history.
+  let userMsgId = null;
+  let assistantSaved = false;
+  const dropUserMessage = async () => {
+    if (!userMsgId || assistantSaved) return;
+    try {
+      const { error } = await supabaseAdmin.from('ai_messages').delete().eq('id', userMsgId);
+      if (error) console.warn('Could not remove unanswered message:', error.message);
+      else userMsgId = null;
+    } catch (e) {
+      console.warn('Could not remove unanswered message:', e.message);
+    }
+  };
+
   try {
     const userId = req.user?.id;
     const { message, fromOption, context } = req.body || {};
@@ -95,6 +157,26 @@ router.post('/chat', async (req, res) => {
       });
     }
 
+    // The last 8 messages of THIS session are the model's memory. If the session has been quiet for
+    // SESSION_IDLE_MS, start a new one so old topics are not carried into a new day.
+    let historyRows = [];
+    let historyError = null;
+    if (conversationId) {
+      const r = await supabaseAdmin
+        .from('ai_messages')
+        .select('sender, message, created_at, metadata')
+        .eq('conversation_id', conversationId)
+        .order('created_at', { ascending: false })
+        .limit(8);
+      historyRows = r.data || [];
+      historyError = r.error;
+      const lastAt = historyRows[0]?.created_at;
+      if (lastAt && Date.now() - new Date(lastAt).getTime() > SESSION_IDLE_MS) {
+        conversationId = null;
+        historyRows = [];
+      }
+    }
+
     if (!conversationId) {
       const { data: conv, error: convError } = await supabaseAdmin
         .from('ai_conversations')
@@ -110,13 +192,6 @@ router.post('/chat', async (req, res) => {
       conversationId = conv.id;
     }
 
-    const { data: historyRows, error: historyError } = await supabaseAdmin
-      .from('ai_messages')
-      .select('sender, message, created_at, metadata')
-      .eq('conversation_id', conversationId)
-      .order('created_at', { ascending: false })
-      .limit(8);
-
     if (historyError) {
       console.warn('Failed to load chat history:', historyError.message);
     }
@@ -130,15 +205,18 @@ router.post('/chat', async (req, res) => {
     const lastLane =
       [...orderedRows].reverse().find((row) => row.sender === 'assistant' && row.metadata?.lane)?.metadata?.lane || null;
 
-    const { error: userMsgError } = await supabaseAdmin
+    const { data: userMsgRow, error: userMsgError } = await supabaseAdmin
       .from('ai_messages')
       .insert({
         conversation_id: conversationId,
         sender: 'user',
         metadata: fromOption ? { fromOption: true } : {},
         message: message.trim(),
-      });
+      })
+      .select('id')
+      .single();
     if (userMsgError) throw userMsgError;
+    userMsgId = userMsgRow?.id || null;
 
     if (perception.crisis) {
       console.warn(`[perception] crisis keywords matched (conversation ${conversationId})`);
@@ -151,6 +229,7 @@ router.post('/chat', async (req, res) => {
           message: perception.reply,
         });
       if (crisisMsgError) throw crisisMsgError;
+      assistantSaved = true;
 
       return res.json({
         data: {
@@ -171,6 +250,7 @@ router.post('/chat', async (req, res) => {
         .insert({ conversation_id: conversationId, sender: 'assistant', message: mockReply, metadata: { options: mockOptions } })
         .select().single();
       if (mockErr) throw mockErr;
+      assistantSaved = true;
       return res.json({ data: { conversationId, reply: mockReply, toolCalls: [], messageId: mockMsg.id, options: mockOptions } });
     }
 
@@ -187,7 +267,7 @@ router.post('/chat', async (req, res) => {
     // "Ask coach" on a step: the app sends ids only; the server loads the full, current task state
     const coachFocus = context ? await buildTaskCoachContext(userId, context).catch(() => context) : null;
 
-    const { reply: agentReply, toolCalls, retrievedChunkIds, promptVersionId, appActions } = await agent.handleMessage({
+    const agentResult = await agent.handleMessage({
       userId,
       conversationId,
       userMessage: message.trim(),
@@ -196,6 +276,32 @@ router.post('/chat', async (req, res) => {
       focusContext: coachFocus,
       lane,
     });
+    const {
+      reply: agentReply,
+      toolCalls,
+      retrievedChunkIds,
+      promptVersionId,
+      appActions,
+      degraded,
+      errorKind,
+    } = agentResult;
+
+    // The coach could not answer (network, timeout, provider down...). Nothing is saved as a coach message;
+    // the app shows the text with a "Try again" button.
+    if (degraded) {
+      await dropUserMessage();
+      return res.json({
+        data: {
+          conversationId,
+          reply: agentReply,
+          toolCalls: [],
+          appActions: [],
+          lane,
+          degraded: true,
+          errorKind: errorKind || 'unknown',
+        },
+      });
+    }
 
     const guard = checkReply(agentReply || 'What would you like to do next?');
     if (!guard.ok) {
@@ -257,6 +363,7 @@ router.post('/chat', async (req, res) => {
       .select()
       .single();
     if (aiMsgError) throw aiMsgError;
+    assistantSaved = true;
 
     if (Array.isArray(toolCalls) && toolCalls.length > 0) {
       const logs = toolCalls.map((tc) => ({
@@ -292,10 +399,11 @@ router.post('/chat', async (req, res) => {
     });
   } catch (error) {
     console.error('POST /api/ai/chat failed:', error);
-    if (error?.status === 429 || error?.status === 503) {
-      return res.status(429).json({ error: 'The coach is busy for a moment. Please try again in about 30 seconds.' });
-    }
-    return res.status(500).json({ error: error.message || 'Chat failed.' });
+    await dropUserMessage();
+    const kind = classifyAiError(error);
+    const status =
+      kind === 'rate_limit' ? 429 : ['network', 'timeout', 'provider_down'].includes(kind) ? 503 : 500;
+    return res.status(status).json({ error: friendlyReply(kind), kind });
   }
 });
 

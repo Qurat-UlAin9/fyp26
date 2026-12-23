@@ -57,7 +57,7 @@ function MarkdownText({ text, style }) {
   );
 }
 
-export default function MessageBubble({
+function MessageBubble({
   item,
   onStartFocus,
   showOptions = false,
@@ -85,8 +85,8 @@ export default function MessageBubble({
       style={[
         styles.bubble,
         isUser
-          ? [styles.userBubble, { backgroundColor: isChoice ? '#0D9488' : '#7C3AED' }]
-          : [styles.aiBubble, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#FFFFFF' }],
+          ? [styles.userBubble, { backgroundColor: isChoice ? theme.accentGradient[1] : theme.accentGradient[0] }]
+          : [styles.aiBubble, { backgroundColor: theme.surface, borderColor: theme.border }],
       ]}
     >
       {isUser ? (
@@ -131,11 +131,11 @@ export default function MessageBubble({
               {item.options.map((opt, i) => (
                 <TouchableOpacity
                   key={`${opt}-${i}`}
-                  style={[styles.optionChip, { backgroundColor: isDark ? 'rgba(124,58,237,0.2)' : '#F3E8FF' }]}
+                  style={[styles.optionChip, { backgroundColor: `${theme.accentGradient[0]}22`, borderColor: theme.accentGradient[0] }]}
                   onPress={() => onPickOption && onPickOption(opt)}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.optionText}>{opt}</Text>
+                  <Text style={[styles.optionText, { color: theme.accentGradient[0] }]}>{opt}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -171,3 +171,6 @@ const styles = StyleSheet.create({
   feedbackRow: { flexDirection: 'row', marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: 'rgba(148,163,184,0.2)', justifyContent: 'flex-end', gap: 12 },
   feedbackBtn: { padding: 4 },
 });
+
+// Memoized: the chat list re-renders only the bubbles whose own props changed
+export default React.memo(MessageBubble);

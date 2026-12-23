@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -143,6 +144,33 @@ export default function FocusScreen({ route, navigation }) {
 
     navigation.setParams({ resumeSessionId: undefined, _ts: undefined });
   }, [route?.params?.resumeSessionId, route?.params?._ts, focusSessions, navigation]);
+
+  // A scheduled focus block came due (notification tapped): ask before starting
+  useEffect(() => {
+    const p = route?.params?.focusPrompt;
+    if (!p) return;
+    navigation.setParams({ focusPrompt: undefined });
+    const task = (tasks || []).find((t) => t.id === p.taskId) || null;
+    Alert.alert(
+      'Time to focus?',
+      `${p.stepTitle || p.taskTitle || 'Your task'} is scheduled for now (${p.minutes} min). Start a focus session?`,
+      [
+        { text: 'Not now', style: 'cancel' },
+        {
+          text: 'Start',
+          onPress: () => {
+            if (task) setActiveSessionTask(task);
+            setDurationMinutes(p.minutes);
+            setTimeLeft(p.minutes * 60);
+            setTimeout(() => {
+              try { startTimerRef.current?.(); } catch (e) {}
+            }, 400);
+          },
+        },
+      ]
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route?.params?.focusPrompt]);
 
   useEffect(() => {
     const cfg = route?.params?.autoStartConfig;
@@ -313,6 +341,7 @@ export default function FocusScreen({ route, navigation }) {
             startHour: new Date().getHours(),
             startMin: new Date().getMinutes(),
             plannedMinutes: effectiveDuration,
+            startedAt: new Date().toISOString(),
             status: 'In Progress',
             actualMinutes: 0,
           });

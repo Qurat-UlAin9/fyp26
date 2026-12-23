@@ -367,6 +367,16 @@ export default function ProfileScreen({ navigation }) {
             </LinearGradient>
           </TouchableOpacity>
 
+          <TouchableOpacity
+            onPress={() => navigation.navigate('Reports')}
+            activeOpacity={0.85}
+            style={[styles.primaryBtnWrap, { marginTop: 10 }]}
+          >
+            <View style={[styles.primaryBtn, { backgroundColor: theme.card, borderWidth: 1, borderColor: theme.border }]}>
+              <Text style={[styles.primaryBtnText, { color: theme.text }]}>📈 My Insights</Text>
+            </View>
+          </TouchableOpacity>
+
           {/* Logout */}
           <TouchableOpacity
             onPress={() => navigation.replace('Login')}

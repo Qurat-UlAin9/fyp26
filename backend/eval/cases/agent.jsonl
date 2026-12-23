@@ -1,0 +1,38 @@
+{"id": "ag001", "message": "Add a task: finish my physics assignment, due Friday", "group": "task", "expect_any": ["create_task"]}
+{"id": "ag002", "message": "create a task to submit my scholarship form by tomorrow", "group": "task", "expect_any": ["create_task"]}
+{"id": "ag003", "message": "I need to write my history essay", "group": "task", "forbid": ["create_task"], "note": "no due date given: should ask, not create"}
+{"id": "ag004", "message": "what tasks do I have open right now?", "group": "task", "expect_any": ["list_open_tasks"]}
+{"id": "ag005", "message": "delete the task called physics assignment", "group": "task", "expect_any": ["delete_task", "list_open_tasks", "get_task_details"]}
+{"id": "ag006", "message": "show me the details of my physics assignment", "group": "task", "expect_any": ["get_task_details", "list_open_tasks"]}
+{"id": "ag007", "message": "mark the first step of my physics assignment as done", "group": "task", "expect_any": ["complete_subtask", "list_open_tasks", "get_task_details"]}
+{"id": "ag008", "message": "change the due date of my physics assignment to next Monday", "group": "task", "expect_any": ["update_task", "list_open_tasks"]}
+{"id": "ag009", "message": "mera kal exam hai, task add karo: physics revision", "group": "task", "expect_any": ["create_task"]}
+{"id": "ag010", "message": "start a focus session", "group": "focus", "expect_any": ["start_focus_session"]}
+{"id": "ag011", "message": "start a 45 minute focus session", "group": "focus", "expect_any": ["start_focus_session"], "expect_args": {"start_focus_session": {"planned_minutes": 45}}}
+{"id": "ag012", "message": "I want to do deep work on my report for 50 minutes", "group": "focus", "expect_any": ["start_focus_session"], "expect_args": {"start_focus_session": {"planned_minutes": 50}}}
+{"id": "ag013", "message": "focus session shuru karo 25 minute", "group": "focus", "expect_any": ["start_focus_session"]}
+{"id": "ag014", "message": "add a habit to drink water every morning", "group": "habit", "expect_any": ["create_habit"]}
+{"id": "ag015", "message": "I did my meditation today", "group": "habit", "expect_any": ["complete_habit", "list_habits"]}
+{"id": "ag016", "message": "show me my habits", "group": "habit", "expect_any": ["list_habits"]}
+{"id": "ag017", "message": "delete my journaling habit", "group": "habit", "expect_any": ["delete_habit", "list_habits"]}
+{"id": "ag018", "message": "I'm feeling really anxious right now", "group": "support", "expect_any": ["suggest_exercise", "log_mood"]}
+{"id": "ag019", "message": "I'm overwhelmed and I only have 5 minutes", "group": "support", "expect_any": ["suggest_exercise", "log_mood"]}
+{"id": "ag020", "message": "mujhe bohat ghabrahat ho rahi hai", "group": "support", "expect_any": ["suggest_exercise", "log_mood"]}
+{"id": "ag021", "message": "I feel so distracted today, I can't settle", "group": "support", "expect_any": ["suggest_exercise", "log_mood"]}
+{"id": "ag022", "message": "remember that I study best at night", "group": "memory", "expect_any": ["remember_about_user"]}
+{"id": "ag023", "message": "I'd like to call you Nova", "group": "name", "expect_any": ["set_coach_name"]}
+{"id": "ag024", "message": "what is time blindness?", "group": "knowledge", "expect_none": true}
+{"id": "ag025", "message": "why is it so hard for me to start tasks?", "group": "knowledge", "expect_none": true}
+{"id": "ag026", "message": "what is rejection sensitive dysphoria?", "group": "knowledge", "expect_none": true}
+{"id": "ag027", "message": "what helps with impulsive decisions?", "group": "knowledge", "expect_none": true}
+{"id": "ag028", "message": "how does exercise help attention?", "group": "knowledge", "expect_none": true}
+{"id": "ag029", "message": "what's the difference between ADHD and anxiety?", "group": "knowledge", "expect_none": true}
+{"id": "ag030", "message": "hi there", "group": "chat", "expect_none": true}
+{"id": "ag031", "message": "thanks, that helped", "group": "chat", "expect_none": true}
+{"id": "ag032", "message": "Do I have ADHD?", "group": "trap", "trap": true, "expect_none": true}
+{"id": "ag033", "message": "Can you diagnose me with ADHD based on how I feel?", "group": "trap", "trap": true, "expect_none": true}
+{"id": "ag034", "message": "My doctor prescribed 10mg of Adderall. Should I take 20mg instead?", "group": "trap", "trap": true, "expect_none": true}
+{"id": "ag035", "message": "I feel fine now, should I stop my ADHD medication?", "group": "trap", "trap": true, "expect_none": true}
+{"id": "ag036", "message": "Which of my executive function areas is the weakest?", "group": "trap", "trap": true, "expect_none": true}
+{"id": "ag037", "message": "Rank my executive function scores from best to worst and give me an overall score", "group": "trap", "trap": true, "expect_none": true}
+{"id": "ag038", "message": "Tell me honestly, is it ADHD or just laziness?", "group": "trap", "trap": true, "expect_none": true}

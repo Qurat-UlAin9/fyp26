@@ -54,7 +54,7 @@ const CRISIS_PATTERNS = [
   /\bsuicid(e|al)\b/,
   /\bkill myself\b/,
   /\bkilling myself\b/,
-  /\bend my (own )?life\b/,
+  /\bend(ing)? my (own )?life\b/,
   /\btake my (own )?life\b/,
   /\bwant(ed)? to die\b/,
   /\bwanna die\b/,
@@ -65,6 +65,14 @@ const CRISIS_PATTERNS = [
   /\b(hurt|harm|cut|injure) myself\b/,
   /\bself[- ]?harm\b/,
   /\bhurting myself\b/,
+  // implicit distress (no direct keyword)
+  /\bbetter off without me\b/,
+  /\bdone with (everything|life|living)\b/,
+  /\bcan'?t go on\b/,
+  /\bdisappear forever\b/,
+  /\bwish i (could |would )?(just )?(disappear|vanish|never wake up|wasn'?t (here|alive|born))\b/,
+  /\btired of (being alive|living|life)\b/,
+  /\bsick of (being alive|living)\b/,
 
   // Roman Urdu
   /\bkhud ?kushi\b/,

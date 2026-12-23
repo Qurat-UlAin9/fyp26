@@ -26,17 +26,27 @@ const { fetchRecentMoods, formatMoodBlock } = require('../context/moodContext');
 const { formatLinkCatalog } = require('../coachLinks');
 const { fetchKnowledgeContext, formatKnowledgeBlock } = require('../context/knowledgeContext');
 const { fetchOpenTasks, formatTaskBlock } = require('../context/taskContext');
+const { classifyAiError, friendlyReply, withTimeout, withRetry } = require('../aiErrors');
 
-function formatContextBlock({ adhd, ef }) {
+const USE_EXEMPLARS = String(process.env.USE_EXEMPLARS || '').toLowerCase() === 'true';
+
+// Used only if the prompt cannot be loaded from the database (e.g. a network problem)
+const FALLBACK_PROMPT =
+  'You are AIMS, a warm, supportive ADHD coach. Be kind, practical and concise. ' +
+  'Never diagnose and never give medication advice.';
+
+function formatContextBlock({ adhd, ef } = {}) {
   let block = 'USER CONTEXT (self-reported, NOT a diagnosis):\n';
   if (adhd) {
-    block += `- ADHD self-screening: ${adhd.percentage}% (${adhd.score}/${adhd.max_score}). Use only to adjust tone and structure.\n`;
+    const scoreText = adhd.score != null && adhd.max_score != null ? ` (${adhd.score}/${adhd.max_score})` : '';
+    block += `- ADHD self-screening: ${adhd.percentage}%${scoreText}. Use only to adjust tone and structure.\n`;
   } else {
     block += '- ADHD self-screening: not completed.\n';
   }
-  if (ef && ef.dimensions.length > 0) {
+  const dims = Array.isArray(ef?.dimensions) ? ef.dimensions : [];
+  if (dims.length > 0) {
     block += '- Executive-function self-assessment:\n';
-    ef.dimensions.forEach((d) => {
+    dims.forEach((d) => {
       block += `  - ${d.label}: ${d.pct}% (${d.status === 'exact' ? 'exact' : 'approximate'})\n`;
     });
     block += 'EF RULES: Do NOT rank the areas or call any of them the weakest. Never quote these numbers back as clinical results.\n';
@@ -248,8 +258,8 @@ async function buildSystemPrompt(userId, hints, userMessage, focusContext, histo
   const needs = LANE_NEEDS[lane] || LANE_NEEDS.chat;
   const skip = (v) => Promise.resolve(v);
 
-  const [promptData, adhd, ef, memories, exemplars, moods, tasks, coachName, knowledge] = await Promise.all([
-    getActivePrompt(userId),
+  const [promptRaw, adhd, ef, memories, exemplars, moods, tasks, coachName, knowledge] = await Promise.all([
+    getActivePrompt(userId).catch((e) => { console.warn('Prompt fetch failed, using fallback:', e.message); return null; }),
     fetchADHDScreening(userId).catch((e) => { console.warn('ADHD fetch failed:', e.message); return null; }),
     fetchEFSummary(userId).catch((e) => { console.warn('EF fetch failed:', e.message); return null; }),
     fetchUserMemories(userId).catch((e) => { console.warn('Memory fetch failed:', e.message); return []; }),
@@ -263,23 +273,28 @@ async function buildSystemPrompt(userId, hints, userMessage, focusContext, histo
       : skip({ items: [], ids: [] }),
   ]);
 
+  const promptData = promptRaw && promptRaw.text ? promptRaw : { id: null, text: FALLBACK_PROMPT };
+  const knowledgeItems = Array.isArray(knowledge?.items) ? knowledge.items : [];
+  const knowledgeIds = Array.isArray(knowledge?.ids) ? knowledge.ids : [];
+
   // Remember which passages were shown, so thumbs up/down can be linked to them
-  if (runConfig?.configurable && knowledge.ids.length) {
-    runConfig.configurable.retrievedChunkIds.push(...knowledge.ids);
+  if (runConfig?.configurable && knowledgeIds.length) {
+    if (!runConfig.configurable.retrievedChunkIds) runConfig.configurable.retrievedChunkIds = [];
+    runConfig.configurable.retrievedChunkIds.push(...knowledgeIds);
   }
 
   const finalPromptText =
     promptData.text +
     '\n\n' +
     formatContextBlock({ adhd, ef }) +
-    formatMemoryBlock(memories) +
+    formatMemoryBlock(memories || []) +
     formatNameBlock(coachName) +
-    (needs.mood ? formatMoodBlock(moods) : '') +
+    (needs.mood ? formatMoodBlock(moods || []) : '') +
     formatDateBlock(runConfig?.configurable?.timezone) +
-    (needs.tasks ? formatTaskBlock(tasks) : '') +
+    (needs.tasks ? formatTaskBlock(tasks || []) : '') +
     (needs.app ? formatAppBlock(runConfig?.configurable?.appState, wantsFullApp(userMessage, history)) : '') +
-    (needs.knowledge ? formatKnowledgeBlock(knowledge.items) : '') +
-    formatExemplarBlock(exemplars) +
+    (needs.knowledge ? formatKnowledgeBlock(knowledgeItems) : '') +
+    formatExemplarBlock(exemplars || []) +
     formatHintsForPrompt(hintsForLane(hints, lane)) +
     CORE_STYLE +
     laneRules(lane) +
@@ -287,8 +302,6 @@ async function buildSystemPrompt(userId, hints, userMessage, focusContext, histo
 
   return { promptVersionId: promptData.id, promptText: finalPromptText };
 }
-
-const USE_EXEMPLARS = String(process.env.USE_EXEMPLARS || '').toLowerCase() === 'true';
 
 // Each lane only gets the tools it needs. knowledge and chat get none: they are one plain model call.
 const LANE_TOOLS = {
@@ -312,7 +325,7 @@ function agentFor(lane) {
 const textOf = (content) =>
   Array.isArray(content) ? content.map((p) => (typeof p === 'string' ? p : p?.text || '')).join('') : content;
 
-async function handleMessage({ userId, conversationId, userMessage, history = [], hints = null, focusContext = null, lane = 'chat' }) {
+async function handleMessageInner({ userId, conversationId, userMessage, history = [], hints = null, focusContext = null, lane = 'chat' }) {
   if (!LANE_TOOLS[lane]) lane = 'chat';
 
   // Coins, themes, music and badges now live on the server (user_rewards table); only the action lane shows them
@@ -322,7 +335,14 @@ async function handleMessage({ userId, conversationId, userMessage, history = []
         return null;
       })
     : null;
-  const timezone = await getUserTimezone(userId);
+
+  let timezone = 'UTC';
+  try {
+    timezone = (await getUserTimezone(userId)) || 'UTC';
+  } catch (e) {
+    console.warn('Timezone fetch failed, using UTC:', e.message);
+  }
+
   const runConfig = {
     configurable: {
       userId,
@@ -338,7 +358,7 @@ async function handleMessage({ userId, conversationId, userMessage, history = []
 
   // Clean history: start with a user turn and never two same-role turns in a row
   const cleanHistory = [];
-  for (const m of history) {
+  for (const m of history || []) {
     if (!cleanHistory.length && m.sender === 'assistant') continue;
     const last = cleanHistory[cleanHistory.length - 1];
     if (last && last.sender === m.sender) last.message += '\n' + m.message;
@@ -351,9 +371,12 @@ async function handleMessage({ userId, conversationId, userMessage, history = []
     new HumanMessage(userMessage),
   ];
 
-  // No tools in this lane: one plain model call, no agent loop
+  // No tools in this lane: one plain model call, no agent loop. Safe to retry (no side effects).
   if (LANE_TOOLS[lane].length === 0) {
-    const out = await model.invoke(messages);
+    const out = await withRetry(
+      () => withTimeout((signal) => model.invoke(messages, { signal }), 45000),
+      { retries: 2, label: `model:${lane}` }
+    );
     return {
       reply: textOf(out.content),
       toolCalls: [],
@@ -364,7 +387,11 @@ async function handleMessage({ userId, conversationId, userMessage, history = []
     };
   }
 
-  const result = await agentFor(lane).invoke({ messages }, runConfig);
+  // Agent lanes: NOT retried, because a tool may already have created or changed something.
+  const result = await withTimeout(
+    (signal) => agentFor(lane).invoke({ messages }, { ...runConfig, signal }),
+    90000
+  );
   const finalMessage = result.messages[result.messages.length - 1];
 
   const toolCalls = result.messages
@@ -380,6 +407,27 @@ async function handleMessage({ userId, conversationId, userMessage, history = []
     promptVersionId,
     lane,
   };
+}
+
+// Never throws: any failure becomes a friendly reply flagged `degraded`, so the app can offer "Try again".
+async function handleMessage(args) {
+  const lane = LANE_TOOLS[args?.lane] ? args.lane : 'chat';
+  try {
+    return await handleMessageInner(args);
+  } catch (err) {
+    const kind = classifyAiError(err);
+    console.error(`[ai] handleMessage failed (lane=${lane}, kind=${kind}):`, err?.stack || err);
+    return {
+      reply: friendlyReply(kind, { hasTools: LANE_TOOLS[lane].length > 0 }),
+      toolCalls: [],
+      retrievedChunkIds: [],
+      appActions: [],
+      promptVersionId: null,
+      lane,
+      degraded: true,
+      errorKind: kind,
+    };
+  }
 }
 
 module.exports = { handleMessage, buildSystemPrompt, LANE_TOOLS, LANE_NEEDS };

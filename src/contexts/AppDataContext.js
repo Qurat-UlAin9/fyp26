@@ -38,6 +38,7 @@ import {
   getLatestADHDAssessment,
   getLatestEFAssessment,
   rescheduleMissedSteps as apiRescheduleMissedSteps,
+  clearAssessmentCache,
 } from '../services/api';
 
 const APP_DATA_KEY = 'adhd_app_data_v2';
@@ -619,6 +620,7 @@ export function AppDataProvider({ children }) {
       setHabits([]);
       setFocusSessions([]);
       setMoodLogs([]);
+    clearAssessmentCache(); // another account must never see this one's saved results
       setProfile(defaultProfile);
       setStatistics(null);
       setAdhdAssessment(null);
@@ -1053,6 +1055,7 @@ export function AppDataProvider({ children }) {
     setHabits([]);
     setFocusSessions([]);
     setMoodLogs([]);
+    clearAssessmentCache(); // another account must never see this one's saved results
     setStatistics(null);
     await AsyncStorage.removeItem(APP_DATA_KEY);
   }, [tasks, habits, focusSessions]);
