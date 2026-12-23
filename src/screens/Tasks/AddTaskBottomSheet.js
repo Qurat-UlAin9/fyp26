@@ -13,10 +13,12 @@ import BottomSheet, { BottomSheetScrollView, sheetColors } from '../../component
 import { useTheme } from '../../contexts/ThemeContext';
 //import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { LinearGradient } from 'expo-linear-gradient';
-import { X, Calendar, Bell, Sparkles } from 'lucide-react-native';
+import { X, Bell, Sparkles } from 'lucide-react-native';
 import Toast from 'react-native-toast-message';
 import { suggestSubtasks } from '../../services/api';
 import { showConfirm } from '../../utils/alert';
+import DateField from '../../components/common/DateField';
+import { toLocalISODate } from '../../utils/calendar';
 
 const CARD_THEMES = [
   { id: 'coral',    dot: '#FF6B7A', cardGradient: ['#FF6B7A', '#FF8FA3'], accent: '#FF6B7A', textLight: '#FFF5F5' },
@@ -41,9 +43,11 @@ const getTheme = (id) => CARD_THEMES.find((t) => t.id === id) || CARD_THEMES[0];
 
 const toISODate = (val) => {
   if (!val) return '';
+  // A saved deadline already starts with its calendar day; don't shift it through a timezone.
+  if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}/.test(val)) return val.slice(0, 10);
   const d = new Date(val);
   if (isNaN(d)) return '';
-  return d.toISOString().slice(0, 10);
+  return toLocalISODate(d);
 };
 
 const formatDate = (iso) => {
@@ -320,17 +324,12 @@ const AddTaskBottomSheet = forwardRef(({ onSubmit, initialTask, onClose }, ref) 
         />
 
         <Text style={styles.label}>DEADLINE (REQUIRED)</Text>
-        <View style={styles.rowInput}>
-          <Calendar size={17} color="#6366F1" />
-          <TextInput
-            style={styles.flexInput}
-            placeholder="YYYY-MM-DD"
-            placeholderTextColor="#94A3B8"
-            value={dueDate}
-            onChangeText={setDueDate}
-            editable={!generating}
-          />
-        </View>
+        <DateField
+          value={dueDate}
+          onChange={setDueDate}
+          accent={th.accent}
+          disabled={generating}
+        />
         <Text style={styles.helperText}>
           We'll spread the steps across the days before this date so you're not
           cramming at the last minute.
@@ -549,8 +548,6 @@ const makeStyles = (c) => StyleSheet.create({
   closeBtn: { width: 34, height: 34, borderRadius: 17, backgroundColor: c.fieldBorder, alignItems: 'center', justifyContent: 'center' },
   label: { fontSize: 11, fontWeight: '800', color: c.muted, letterSpacing: 1.2, marginBottom: 8, marginTop: 4, textTransform: 'uppercase' },
   input: { backgroundColor: c.field, borderRadius: 14, padding: 14, fontSize: 15, color: c.text, marginBottom: 12, borderWidth: 1, borderColor: c.fieldBorder, minHeight: 52 },
-  rowInput: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.field, borderRadius: 14, paddingHorizontal: 14, borderWidth: 1, borderColor: c.fieldBorder, height: 52, gap: 10, marginBottom: 8 },
-  flexInput: { flex: 1, color: c.text, fontSize: 15 },
   helperText: { fontSize: 12, color: c.muted, marginBottom: 18, lineHeight: 16, fontStyle: 'italic' },
   categoryRow: { gap: 8, paddingBottom: 22, paddingRight: 8 },
   categoryChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: c.fieldBorder, backgroundColor: c.field },

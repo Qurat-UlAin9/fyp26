@@ -6,7 +6,6 @@ import React, {
 } from 'react';
 import {
   Dimensions,
-  Modal,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -18,6 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useAppData } from '../../contexts/AppDataContext';
 import { useTheme } from '../../contexts/ThemeContext';
+import DatePickerModal from '../../components/common/DatePickerModal';
 import { useProductivity } from '../../contexts/ProductivityContext';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -231,55 +231,6 @@ const STATUS_TABS = [
   { key: 'all', label: 'All', colors: ['#8B5CF6', '#6D28D9'] },
 ];
 
-function WeekPickerModal({ visible, currentBase, onSelect, onClose }) {
-  const year = currentBase.getFullYear();
-  const month = currentBase.getMonth();
-
-  const options = [];
-  const start = new Date(year, month - 3, 1);
-  start.setDate(start.getDate() - start.getDay());
-  for (let i = 0; i < 28; i++) {
-    const sun = new Date(start);
-    sun.setDate(start.getDate() + i * 7);
-    const sat = new Date(sun);
-    sat.setDate(sun.getDate() + 6);
-    options.push({ sun, sat });
-  }
-
-  const currentSun = new Date(currentBase);
-  currentSun.setDate(currentBase.getDate() - currentBase.getDay());
-  const currentKey = currentSun.toISOString().slice(0, 10);
-
-  return (
-    <Modal transparent animationType="fade" visible={visible} onRequestClose={onClose}>
-      <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={onClose}>
-        <View style={styles.pickerCard}>
-          <Text style={styles.pickerTitle}>Select Week</Text>
-          <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 340 }}>
-            {options.map((opt) => {
-              const key = opt.sun.toISOString().slice(0, 10);
-              const isSel = key === currentKey;
-              const label = `${MONTH_SHORT[opt.sun.getMonth()]} ${opt.sun.getDate()} – ${MONTH_SHORT[opt.sat.getMonth()]} ${opt.sat.getDate()}, ${opt.sat.getFullYear()}`;
-              return (
-                <TouchableOpacity
-                  key={key}
-                  onPress={() => { onSelect(opt.sun); onClose(); }}
-                  style={[styles.pickerRow, isSel && styles.pickerRowActive]}
-                >
-                  <Text style={[styles.pickerRowText, isSel && styles.pickerRowTextActive]}>
-                    {label}
-                  </Text>
-                  {isSel && <Text style={styles.pickerCheck}>✓</Text>}
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        </View>
-      </TouchableOpacity>
-    </Modal>
-  );
-}
-
 function NowLine({ days, columnWidth, hourOffsets, hourHeights }) {
   const now = new Date();
   const todayKey = todayISO();
@@ -423,12 +374,10 @@ export default function TimelineScreen() {
 
   const visibleDays = useMemo(() => {
     if (viewMode === 'today') {
-      const todayKey = todayISO();
-      const t = weekDays.find((d) => d.isoKey === todayKey);
-      return t ? [t] : [weekDays[new Date().getDay()]];
+      return [weekDays[weekBase.getDay()]];
     }
     return weekDays;
-  }, [weekDays, viewMode]);
+  }, [weekDays, weekBase, viewMode]);
 
   const columnWidth = GRID_WIDTH_FULL / visibleDays.length;
 
@@ -558,10 +507,10 @@ export default function TimelineScreen() {
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background[0] }]} edges={['top']}>
-      <WeekPickerModal
+      <DatePickerModal
         visible={pickerOpen}
-        currentBase={weekBase}
-        onSelect={setWeekBase}
+        value={localISO(weekBase)}
+        onSelect={(iso) => setWeekBase(new Date(`${iso}T12:00:00`))}
         onClose={() => setPickerOpen(false)}
       />
 
@@ -590,7 +539,7 @@ export default function TimelineScreen() {
                       { color: active ? '#4FACFE' : isDark ? '#64748B' : '#94A3B8' },
                     ]}
                   >
-                    {mode === 'today' ? 'Today' : 'Week'}
+                    {mode === 'today' ? 'Day' : 'Week'}
                   </Text>
                 </TouchableOpacity>
               );
@@ -911,12 +860,4 @@ const styles = StyleSheet.create({
   nowDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#FF4757', marginLeft: -4 },
   nowBar: { flex: 1, height: 1.5, backgroundColor: '#FF4757', opacity: 0.9 },
 
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'center', alignItems: 'center' },
-  pickerCard: { width: SCREEN_WIDTH * 0.80, backgroundColor: '#fff', borderRadius: 20, padding: 20, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 20, elevation: 12 },
-  pickerTitle: { fontSize: 16, fontWeight: '800', color: '#0F172A', marginBottom: 12, textAlign: 'center' },
-  pickerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 11, paddingHorizontal: 12, borderRadius: 12 },
-  pickerRowActive: { backgroundColor: 'rgba(79,172,254,0.12)' },
-  pickerRowText: { fontSize: 14, color: '#334155', fontWeight: '500' },
-  pickerRowTextActive: { color: '#4FACFE', fontWeight: '700' },
-  pickerCheck: { fontSize: 14, color: '#4FACFE', fontWeight: '700' },
 });
